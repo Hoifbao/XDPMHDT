@@ -105,5 +105,5 @@ Trạng thái chi tiết từng yêu cầu ở [SRS mục 3](SRS.md#3-yêu-cầu
 | UR-02 cập nhật hồ sơ | Xem hồ sơ được; chưa có API sửa hồ sơ | Ngoài phạm vi bản v1.0 nếu không kịp (ghi trong báo cáo) |
 | UR-04, UR-21 trên điện thoại thật | Có trong code; đo ≤ 2 giây và chồng vùng đang làm | Khoa, tuần 7 |
 | UR-10, UR-11 | Đã viết (patch W7 01, 02), chờ merge | Bảo, T2–T3 tuần 7 |
-| UQ-03 HTTPS | Chạy HTTP trên máy local | Bật HTTPS khi triển khai server, tuần 8 |
+| UQ-03 HTTPS | Bản demo có HTTPS qua đường hầm ngrok (29/11/2026); chạy local vẫn HTTP | HTTPS trên máy chủ riêng (Nginx/Caddy theo `deployment-guide.md`) chưa triển khai |
 | UQ-04 500 người dùng | k6 lần 1 đạt (p95 toàn bộ 1,09 giây, 0% lỗi); content-service nghẽn pool kết nối DB | Đo lại lần 2 sáng T5 19/11 |

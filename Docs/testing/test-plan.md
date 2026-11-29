@@ -11,6 +11,7 @@
 **Bổ sung tuần 7 (17/11/2026)**
 
 - Thêm 5 test case quản lý người dùng (TC-132 → TC-136, mục 8.13), dùng cho kiểm thử lần 2 (hồi quy).
+- 29/11 (tuần 8, XDPMHDT-122): thêm 2 test case HTTPS qua ngrok (TC-137, TC-138, mục 8.14).
 - 19/11: TC-36 ghi rõ tiền điều kiện (DB vừa đưa về mẫu); TC-13 đổi sang luồng app đang dùng
   (registry rồi `GET /api/artifacts/{id}`), không kiểm endpoint cũ `GET /api/artifacts/beacon/{uuid}`.
 
@@ -376,8 +377,17 @@ Chuẩn bị theo mục 3.1. Sau mỗi bước, xem tin trong queue `qa.events`.
 | TC-135 | — | Đổi vai trò và chặn tự đổi/tự khoá | Token `admin` | Đổi `visitor_john` sang ADMIN rồi về VISITOR; `admin` tự đổi vai trò và tự khoá chính mình | user 4, user 1 | Đổi người khác: 200; tự đổi vai trò hoặc tự khoá: 400, dữ liệu không đổi | C |
 | TC-136 | — | VISITOR không gọi được API quản lý người dùng | Token `visitor_an`; không token | `GET /api/admin/users`, `PATCH /api/admin/users/2/status` | — | Có token VISITOR: 403; không token: 401 | C |
 
-**Tổng: 136 test case.** Bản 0.1: 50 (Visitor 21, Administrator 16, System 13). Tuần 5 thêm 35 (Visitor 19, Administrator 5, System 11).
-Tuần 6: 46 (TC-86 → TC-131). Tuần 7: 5 (TC-132 → TC-136, quản lý người dùng).
+### 8.14 Tuần 8 – HTTPS qua đường hầm ngrok (Bảo, XDPMHDT-122)
+
+| Mã TC | US | Tiêu đề | Tiền điều kiện | Bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
+|---|---|---|---|---|---|---|---|
+| TC-137 | — | Gọi API qua địa chỉ HTTPS công khai | Docker chạy đủ container; tunnel ngrok đang bật (`Bat_HTTPS_v1.ps1`) | `curl.exe -sI https://skinning-silent-recopy.ngrok-free.dev/api/heritage-sites`; `curl.exe -s` cùng địa chỉ | — | `HTTP/1.1 200 OK`, `Content-Type: application/json`; nội dung là danh sách di tích như gọi `http://localhost:8080` | C |
+| TC-138 | — | Phiên bản TLS và chứng chỉ | Như TC-137; đo từ nơi không có phần mềm quét HTTPS chen giữa (ví dụ container Docker) | `"" \| docker run --rm -i alpine/openssl s_client -connect skinning-silent-recopy.ngrok-free.dev:443 -servername skinning-silent-recopy.ngrok-free.dev -brief` | — | `Protocol version` là TLSv1.3 hoặc TLSv1.2 (≥ 1.2); `Peer certificate: CN=*.ngrok-free.dev`; `Verification: OK` | C |
+
+Ghi chú: phần TLS do ngrok kết thúc ở phía internet; đoạn từ ngrok về `localhost:8080` là HTTP trong máy. Đo trực tiếp từ máy phát triển có thể sai nếu phần mềm diệt virus quét HTTPS (từng thấy chứng chỉ do Avast cấp).
+
+**Tổng: 138 test case.** Bản 0.1: 50 (Visitor 21, Administrator 16, System 13). Tuần 5 thêm 35 (Visitor 19, Administrator 5, System 11).
+Tuần 6: 46 (TC-86 → TC-131). Tuần 7: 5 (TC-132 → TC-136, quản lý người dùng). Tuần 8: 2 (TC-137, TC-138, HTTPS).
 Unit test tự động đi kèm: feedback-service `mvn test` (64 test), api-gateway `mvn test` (`AccessRulesTest`, `GatewayRoutesConfigTest`),
 app `flutter test` (gồm thư mục `test/features/feedback`, 26 test).
 
@@ -410,6 +420,7 @@ app `flutter test` (gồm thư mục `test/features/feedback`, 26 test).
 | US23 | TC-12, TC-42, TC-54 | |
 | US24 | TC-38 → TC-41, TC-44, TC-75, TC-76, TC-80, TC-83, TC-110, TC-116, TC-118, TC-130 | |
 | Quản lý người dùng (Đề tài module 6, Task Package 1) | TC-132 → TC-136 | Tuần 7 |
+| Mã hoá truyền tải HTTPS/TLS (NFR-04, UQ-03) | TC-137, TC-138 | Tuần 8 |
 | Phi chức năng | TC-46 → TC-48, TC-77, TC-78, TC-82, TC-84, TC-85, TC-93, TC-97 → TC-100, TC-120 → TC-124, TC-129, TC-131 | Định tuyến, giám sát, Swagger, cache, triển khai, sự kiện, cảnh báo, kiểm thử tải |
 
 Phủ 24/24 user story.
