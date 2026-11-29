@@ -14,6 +14,11 @@ import 'features/notify/device_registration_service.dart';
 import 'features/heritage_sites/map_screen.dart'; // Ân W5
 import 'screens/artifact_detail_screen.dart';
 import 'screens/recent_artifacts_screen.dart';
+import 'screens/artifact_list_screen.dart' show ArtifactListApi;
+import 'package:flutter_map/flutter_map.dart'
+    show FlutterMap, MapOptions, TileLayer, MarkerLayer, Marker, InteractionOptions, InteractiveFlag, CameraFit;
+import 'package:latlong2/latlong.dart' show LatLng;
+import 'features/heritage_sites/heritage_site_service.dart' show HeritageSiteItem, HeritageSiteService;
 import 'core/media_lifecycle.dart';
 import 'core/app_strings.dart';
 import 'shared/app_sidebar.dart';
@@ -86,6 +91,42 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     AppLang.current.addListener(_onLangChanged);
+    _loadArtifactImages();
+    _loadMapSites();
+  }
+
+  /// Di tích cho bản đồ thu nhỏ trên Trang chủ (GET /api/heritage-sites).
+  List<HeritageSiteItem> _mapSites = [];
+
+  Future<void> _loadMapSites() async {
+    try {
+      final list = await HeritageSiteService.getAll();
+      if (!mounted) return;
+      setState(() => _mapSites = list);
+    } catch (_) {
+      // giữ khung placeholder
+    }
+  }
+
+  /// Lấy ảnh đại diện thật từ API cho thẻ "Hiện vật nổi bật" (khớp theo id).
+  /// Lỗi mạng/API: giữ nguyên khung placeholder, không báo lỗi.
+  Future<void> _loadArtifactImages() async {
+    try {
+      final items = await ArtifactListApi.fetchAll();
+      if (!mounted) return;
+      final thumbs = {
+        for (final a in items)
+          if ((a.thumbnailUrl ?? '').isNotEmpty) a.id: a.thumbnailUrl!,
+      };
+      setState(() {
+        for (final artifact in artifacts) {
+          final url = thumbs[artifact['id']];
+          if (url != null) artifact['image'] = url;
+        }
+      });
+    } catch (_) {
+      // giữ placeholder
+    }
   }
 
   @override
@@ -378,7 +419,37 @@ class _HomePageState extends State<HomePage> {
             ],
           ),
           const SizedBox(height: 16),
-          Container(
+          _buildMapPreview(),
+          const SizedBox(height: 12),
+          Text(
+            tr('mapHint'),
+            style: const TextStyle(fontSize: 13, color: Colors.grey),
+          ),
+          const SizedBox(height: 12),
+          // Ân W5: mở bản đồ di tích tương tác
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const MapScreen())),
+              icon: const Icon(Icons.map_outlined),
+              label: Text(tr('openMap')),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF718B78),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Khung dự phòng khi chưa tải được di tích (offline / lỗi API).
+  Widget _mapPlaceholder() {
+    return Container(
             height: 180,
             decoration: BoxDecoration(
               color: const Color(0xFFE3E6DC),
@@ -405,30 +476,61 @@ class _HomePageState extends State<HomePage> {
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            tr('mapHint'),
-            style: const TextStyle(fontSize: 13, color: Colors.grey),
-          ),
-          const SizedBox(height: 12),
-          // Ân W5: mở bản đồ di tích tương tác
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () => Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const MapScreen())),
-              icon: const Icon(Icons.map_outlined),
-              label: Text(tr('openMap')),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF718B78),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
+          );
+  }
+
+  /// Bản đồ thu nhỏ (không kéo/zoom) trên Trang chủ; bấm vào để mở MapScreen đầy đủ.
+  Widget _buildMapPreview() {
+    final points = _mapSites
+        .where((s) => s.hasCoords)
+        .map((s) => LatLng(s.latitude!, s.longitude!))
+        .toList();
+    if (points.isEmpty) return _mapPlaceholder();
+    return GestureDetector(
+      onTap: () => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => const MapScreen())),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox(
+          height: 180,
+          child: IgnorePointer(
+            child: FlutterMap(
+              key: ValueKey(points.length),
+              options: MapOptions(
+                initialCenter: points.first,
+                initialZoom: 14,
+                initialCameraFit: points.length > 1
+                    ? CameraFit.coordinates(
+                        coordinates: points,
+                        padding: const EdgeInsets.all(36),
+                        maxZoom: 15,
+                      )
+                    : null,
+                interactionOptions:
+                    const InteractionOptions(flags: InteractiveFlag.none),
               ),
+              children: [
+                TileLayer(
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.smartheritage.app',
+                  maxZoom: 19,
+                ),
+                MarkerLayer(
+                  markers: [
+                    for (final p in points)
+                      Marker(
+                        point: p,
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.topCenter,
+                        child: _mapPin(),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
