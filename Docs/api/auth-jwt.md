@@ -11,7 +11,7 @@
 | `/api/me/**` (dữ liệu của người đang đăng nhập – Phú) | VISITOR hoặc ADMIN đã đăng nhập | Có |
 | `/api/admin/**` | Chỉ **ADMIN** | Có |
 | `/api/statistics/**` (Dashboard – Tuấn) | Chỉ **ADMIN** | Có |
-| `/api/auth/me`, `/api/auth/users/{id}` | Chính chủ hoặc ADMIN | Có |
+| `/api/auth/me` (xem và sửa hồ sơ của chính mình), `/api/auth/users/{id}` | Chính chủ hoặc ADMIN | Có |
 | `/api/auth/register`, `login`, `refresh`, `logout` | Ai cũng gọi được | Không |
 | `/api/demo/**` (demo Redis) | Ai cũng gọi được | Không |
 
@@ -45,6 +45,7 @@ Muốn test quyền VISITOR: đăng ký tài khoản mới qua `POST /api/auth/r
 | `POST /api/auth/refresh` | `{refreshToken}` | Cặp token **mới**. Token cũ bị vô hiệu ngay (mỗi refresh token dùng 1 lần) |
 | `POST /api/auth/logout` | `{refreshToken}` | Thu hồi refresh token. Access token còn hiệu lực tối đa 15 phút rồi tự hết |
 | `GET /api/auth/me` | – (cần Bearer) | Hồ sơ người đang đăng nhập |
+| `PUT /api/auth/me` | `{fullName?, preferredLanguage?}` (cần Bearer; gửi ít nhất 1 trường) | Hồ sơ sau khi sửa. `fullName` tối đa 100 ký tự; `preferredLanguage` dạng `vi`, `en`, `pt-br` (tự đổi về chữ thường). Lỗi: 400 sai dữ liệu, 401 chưa đăng nhập, 403 tài khoản bị khoá, 404 tài khoản không còn |
 
 Ví dụ kết quả login:
 ```json

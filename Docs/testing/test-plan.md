@@ -12,6 +12,7 @@
 
 - Thêm 5 test case quản lý người dùng (TC-132 → TC-136, mục 8.13), dùng cho kiểm thử lần 2 (hồi quy).
 - 29/11 (tuần 8, XDPMHDT-122): thêm 2 test case HTTPS qua ngrok (TC-137, TC-138, mục 8.14).
+- 30/11 (tuần 8, XDPMHDT-123): thêm 5 test case sửa hồ sơ và ngôn ngữ ưu tiên (TC-139 → TC-143, mục 8.15).
 - 19/11: TC-36 ghi rõ tiền điều kiện (DB vừa đưa về mẫu); TC-13 đổi sang luồng app đang dùng
   (registry rồi `GET /api/artifacts/{id}`), không kiểm endpoint cũ `GET /api/artifacts/beacon/{uuid}`.
 
@@ -386,8 +387,18 @@ Chuẩn bị theo mục 3.1. Sau mỗi bước, xem tin trong queue `qa.events`.
 
 Ghi chú: phần TLS do ngrok kết thúc ở phía internet; đoạn từ ngrok về `localhost:8080` là HTTP trong máy. Đo trực tiếp từ máy phát triển có thể sai nếu phần mềm diệt virus quét HTTPS (từng thấy chứng chỉ do Avast cấp).
 
-**Tổng: 138 test case.** Bản 0.1: 50 (Visitor 21, Administrator 16, System 13). Tuần 5 thêm 35 (Visitor 19, Administrator 5, System 11).
-Tuần 6: 46 (TC-86 → TC-131). Tuần 7: 5 (TC-132 → TC-136, quản lý người dùng). Tuần 8: 2 (TC-137, TC-138, HTTPS).
+### 8.15 Tuần 8 – Sửa hồ sơ và ngôn ngữ ưu tiên (Bảo, XDPMHDT-123)
+
+| Mã TC | US | Tiêu đề | Tiền điều kiện | Bước | Dữ liệu | Kết quả mong đợi | Ưu tiên |
+|---|---|---|---|---|---|---|---|
+| TC-139 | UR-02 | Đổi ngôn ngữ ưu tiên qua API | Đăng nhập `visitor_an`, có Bearer token | `PUT /api/auth/me` qua Gateway 8080 | `{"preferredLanguage":"EN"}` | 200; `preferredLanguage` = `en` (chuẩn hoá chữ thường); `GET /api/auth/me` trả cùng giá trị | C |
+| TC-140 | UR-02 | Đổi họ tên qua API | Như TC-139 | `PUT /api/auth/me` | `{"fullName":"  Tran Binh "}` | 200; `fullName` = `Tran Binh` (cắt khoảng trắng đầu/cuối) | C |
+| TC-141 | UR-02 | Từ chối dữ liệu sai | Như TC-139 | `PUT /api/auth/me` lần lượt với body rỗng `{}`, `{"preferredLanguage":"tiếng việt"}`, `fullName` dài hơn 100 ký tự | — | Cả 3 lần đều 400 kèm thông báo; hồ sơ không đổi | C |
+| TC-142 | UR-02 | Không đăng nhập thì không sửa được | Không có token | `PUT /api/auth/me` | `{"fullName":"A"}` | 401 | C |
+| TC-143 | UR-02 | Sửa hồ sơ trên app và đổi ngôn ngữ giao diện | App đăng nhập `visitor_an` | Hồ sơ → Sửa hồ sơ → chọn English → Lưu | — | Có thông báo "Đã lưu hồ sơ."; giao diện chuyển tiếng Anh; nội dung hiện vật mở sau đó ưu tiên bản `en`; thoát và mở lại app vẫn giữ | C |
+
+**Tổng: 143 test case.** Bản 0.1: 50 (Visitor 21, Administrator 16, System 13). Tuần 5 thêm 35 (Visitor 19, Administrator 5, System 11).
+Tuần 6: 46 (TC-86 → TC-131). Tuần 7: 5 (TC-132 → TC-136, quản lý người dùng). Tuần 8: 7 (TC-137, TC-138 HTTPS; TC-139 → TC-143 sửa hồ sơ).
 Unit test tự động đi kèm: feedback-service `mvn test` (64 test), api-gateway `mvn test` (`AccessRulesTest`, `GatewayRoutesConfigTest`),
 app `flutter test` (gồm thư mục `test/features/feedback`, 26 test).
 
@@ -421,6 +432,7 @@ app `flutter test` (gồm thư mục `test/features/feedback`, 26 test).
 | US24 | TC-38 → TC-41, TC-44, TC-75, TC-76, TC-80, TC-83, TC-110, TC-116, TC-118, TC-130 | |
 | Quản lý người dùng (Đề tài module 6, Task Package 1) | TC-132 → TC-136 | Tuần 7 |
 | Mã hoá truyền tải HTTPS/TLS (NFR-04, UQ-03) | TC-137, TC-138 | Tuần 8 |
+| Sửa hồ sơ, ngôn ngữ ưu tiên (FR-AUTH-05, UR-02) | TC-139 → TC-143 | Tuần 8 |
 | Phi chức năng | TC-46 → TC-48, TC-77, TC-78, TC-82, TC-84, TC-85, TC-93, TC-97 → TC-100, TC-120 → TC-124, TC-129, TC-131 | Định tuyến, giám sát, Swagger, cache, triển khai, sự kiện, cảnh báo, kiểm thử tải |
 
 Phủ 24/24 user story.

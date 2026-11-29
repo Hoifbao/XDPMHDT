@@ -22,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -35,6 +36,7 @@ import java.util.regex.Pattern;
  *  - POST /api/auth/refresh   : đổi refreshToken lấy cặp token mới (token cũ bị thu hồi)
  *  - POST /api/auth/logout    : thu hồi refreshToken
  *  - GET  /api/auth/me        : hồ sơ của người đang đăng nhập
+ *  - PUT  /api/auth/me        : sửa họ tên, ngôn ngữ ưu tiên của chính mình (XDPMHDT-123)
  *  - GET  /api/auth/users/{id}: hồ sơ theo id (chỉ của chính mình, ADMIN xem được tất cả)
  * Gateway kiểm tra JWT; /me và /users/{id} đọc người dùng từ header X-User-* (CurrentUser).
  * Swagger (Bảo - Sprint 5): ví dụ request/response và mã lỗi theo DoD (Docs/testing/swagger-review-w4.md).
@@ -47,6 +49,10 @@ public class AuthController {
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final int MIN_PASSWORD_LENGTH = 6;
+    private static final int MAX_FULL_NAME_LENGTH = 100;
+    private static final int MAX_LANGUAGE_LENGTH = 10;
+    /** Mã ngôn ngữ ngắn như vi, en, zh, pt-br (khớp kiểm tra phía app Flutter). */
+    private static final Pattern LANGUAGE_PATTERN = Pattern.compile("^[a-z]{2,3}(-[a-z0-9]{2,6})?$");
     private static final String NOT_LOGGED_IN = "Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn!";
     static final String ACCOUNT_LOCKED = "Tài khoản đã bị khoá, vui lòng liên hệ quản trị viên!";
 
@@ -223,6 +229,71 @@ public class AuthController {
         return profileOf(me.get().userId(), me.get());
     }
 
+    @Operation(summary = "Cập nhật hồ sơ của chính mình (họ tên, ngôn ngữ ưu tiên)",
+            description = "Gọi qua Gateway kèm Bearer token. Chỉ sửa được hồ sơ của chính mình. "
+                    + "Gửi trường nào thì cập nhật trường đó, cần ít nhất một trong hai trường fullName, preferredLanguage. "
+                    + "fullName tối đa 100 ký tự (gửi chuỗi rỗng để xóa). "
+                    + "preferredLanguage là mã ngắn như vi, en, zh, pt-br (tối đa 10 ký tự, tự chuyển về chữ thường); "
+                    + "mã chưa có nội dung dịch thì app hiện tiếng Việt (fallback).")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Hồ sơ sau khi cập nhật (không có passwordHash)",
+                    content = @Content(mediaType = JSON, examples = @ExampleObject(value = EX_PROFILE))),
+            @ApiResponse(responseCode = "400",
+                    description = "Không gửi trường nào, họ tên quá 100 ký tự hoặc ngôn ngữ sai định dạng",
+                    content = @Content(mediaType = JSON, examples = @ExampleObject(
+                            value = "{\"message\": \"Ngôn ngữ không hợp lệ (ví dụ: vi, en, pt-br)!\"}"))),
+            @ApiResponse(responseCode = "401", description = "Chưa đăng nhập, token sai hoặc hết hạn",
+                    content = @Content(mediaType = JSON, examples = @ExampleObject(value = EX_401))),
+            @ApiResponse(responseCode = "403", description = "Tài khoản đã bị ADMIN khoá",
+                    content = @Content(mediaType = JSON, examples = @ExampleObject(
+                            value = "{\"message\": \"" + ACCOUNT_LOCKED + "\"}"))),
+            @ApiResponse(responseCode = "404", description = "Tài khoản đã bị xóa",
+                    content = @Content(mediaType = JSON, examples = @ExampleObject(
+                            value = "{\"message\": \"Không tìm thấy người dùng!\"}")))
+    })
+    @PutMapping("/me")
+    public ResponseEntity<?> updateMe(@RequestBody(required = false) UpdateProfileRequest request) {
+        Optional<AuthPrincipal> me = CurrentUser.get();
+        if (me.isEmpty()) {
+            return ResponseEntity.status(401).body(Map.of("message", NOT_LOGGED_IN));
+        }
+        if (request == null || (request.getFullName() == null && request.getPreferredLanguage() == null)) {
+            return badRequest("Cần gửi ít nhất một trường: fullName hoặc preferredLanguage!");
+        }
+
+        String fullName = null;
+        if (request.getFullName() != null) {
+            fullName = request.getFullName().trim();
+            if (fullName.length() > MAX_FULL_NAME_LENGTH) {
+                return badRequest("Họ tên tối đa " + MAX_FULL_NAME_LENGTH + " ký tự!");
+            }
+        }
+        String language = null;
+        if (request.getPreferredLanguage() != null) {
+            language = request.getPreferredLanguage().trim().toLowerCase(Locale.ROOT);
+            if (language.length() > MAX_LANGUAGE_LENGTH || !LANGUAGE_PATTERN.matcher(language).matches()) {
+                return badRequest("Ngôn ngữ không hợp lệ (ví dụ: vi, en, pt-br)!");
+            }
+        }
+
+        // Chỉ sửa hồ sơ của chính người gọi (id lấy từ header Gateway gắn, không nhận id từ client)
+        Optional<User> found = userRepository.findById(me.get().userId());
+        if (found.isEmpty()) {
+            return ResponseEntity.status(404).body(Map.of("message", "Không tìm thấy người dùng!"));
+        }
+        User user = found.get();
+        if (user.isLocked()) {
+            return ResponseEntity.status(403).body(Map.of("message", ACCOUNT_LOCKED));
+        }
+        if (fullName != null) {
+            user.setFullName(fullName);
+        }
+        if (language != null) {
+            user.setPreferredLanguage(language);
+        }
+        return ResponseEntity.ok(toProfile(userRepository.save(user)));
+    }
+
     /** Hồ sơ người dùng cho màn hình Profile (Web & Mobile). */
     @Operation(summary = "Hồ sơ theo id (của chính mình, hoặc ADMIN xem bất kỳ)",
             description = "Gọi qua Gateway kèm Bearer token. VISITOR chỉ xem được id của chính mình.")
@@ -320,5 +391,13 @@ public class AuthController {
         private String username;
         @Schema(description = "Mật khẩu", example = "Test@1234", requiredMode = Schema.RequiredMode.REQUIRED)
         private String password;
+    }
+    @Data
+    @Schema(description = "Thông tin hồ sơ muốn sửa; gửi trường nào sửa trường đó (cần ít nhất một trường)")
+    public static class UpdateProfileRequest {
+        @Schema(description = "Họ tên hiển thị, tối đa 100 ký tự; chuỗi rỗng để xóa", example = "Nguyễn Văn A")
+        private String fullName;
+        @Schema(description = "Ngôn ngữ ưu tiên, mã ngắn như vi, en, zh, pt-br (tối đa 10 ký tự)", example = "en")
+        private String preferredLanguage;
     }
 }

@@ -65,6 +65,13 @@ class AccessRulesTest {
     }
 
     @Test
+    void suaHoSoCuaMinh_canDangNhap_visitorDuoc() {
+        assertEquals(UNAUTHORIZED, rules.check(HttpMethod.PUT, "/api/auth/me", null));
+        assertEquals(ALLOW, rules.check(HttpMethod.PUT, "/api/auth/me", visitor));
+        assertEquals(ALLOW, rules.check(HttpMethod.PUT, "/api/auth/me", admin));
+    }
+
+    @Test
     void quanLyNguoiDung_chiAdmin() {
         assertEquals(UNAUTHORIZED, rules.check(HttpMethod.GET, "/api/admin/users", null));
         assertEquals(FORBIDDEN, rules.check(HttpMethod.GET, "/api/admin/users", visitor));
