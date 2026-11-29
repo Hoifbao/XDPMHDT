@@ -241,6 +241,43 @@ class AuthService {
     }
   }
 
+  /// Sửa hồ sơ của chính mình (PUT /api/auth/me), chỉ gửi trường được truyền.
+  /// Thành công: cập nhật [currentUser] và lưu lại trên máy; trả hồ sơ mới.
+  static Future<Map<String, dynamic>> updateProfile({
+    String? fullName,
+    String? preferredLanguage,
+  }) async {
+    if (currentUser.value == null) return {'error': 'Bạn chưa đăng nhập.'};
+    final body = <String, dynamic>{
+      if (fullName != null) 'fullName': fullName.trim(),
+      'preferredLanguage': ?preferredLanguage,
+    };
+    final server = baseUrl;
+    try {
+      // http.put đi qua AuthHttpClient nên tự có Bearer token
+      final response = await http
+          .put(
+            Uri.parse('$server/api/auth/me'),
+            headers: {'Content-Type': 'application/json; charset=UTF-8'},
+            body: jsonEncode(body),
+          )
+          .timeout(_timeout);
+      if (baseUrl != server || currentUser.value == null) {
+        return {'error': 'Phiên đăng nhập đã thay đổi.'};
+      }
+      final result = _handle(response);
+      if (!result.containsKey('error')) {
+        final user = AuthUser.fromJson(result);
+        currentUser.value = user;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_kUser, jsonEncode(user.toJson()));
+      }
+      return result;
+    } catch (_) {
+      return {'error': _connectionError};
+    }
+  }
+
   /// Đổi refreshToken lấy cặp token mới. Nhiều request cùng gặp 401 chỉ gọi 1 lần.
   /// Thất bại (token hết hạn/bị thu hồi) -> xóa phiên, người dùng phải đăng nhập lại.
   static Future<bool> refreshTokens() {

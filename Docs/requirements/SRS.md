@@ -150,7 +150,7 @@ Sơ đồ, luồng xác thực, luồng sự kiện và luồng NiFi: xem [tài 
 | FR-AUTH-02 | Đăng nhập trên Mobile và Web | Visitor, Admin | Cao | Đúng → thông tin người dùng + token; sai → 401 | Đã có |
 | FR-AUTH-03 | Cấp access token và refresh token; làm mới; đăng xuất | System | Cao | Access 15 phút, refresh 7 ngày, dùng 1 lần; đăng xuất thu hồi refresh token | Đã có |
 | FR-AUTH-04 | Phân quyền RBAC VISITOR, ADMIN tại Gateway | System | Cao | Thiếu/sai token → 401; sai vai trò → 403 | Đã có (`AccessRules`) |
-| FR-AUTH-05 | Xem và cập nhật hồ sơ, ngôn ngữ ưu tiên | Visitor | Trung bình | Ngôn ngữ ưu tiên dùng làm mặc định khi lấy nội dung | Một phần (xem `/api/auth/me`; chưa có API sửa hồ sơ) |
+| FR-AUTH-05 | Xem và cập nhật hồ sơ, ngôn ngữ ưu tiên | Visitor | Trung bình | Ngôn ngữ ưu tiên dùng làm mặc định khi lấy nội dung | Đã làm (xem `GET /api/auth/me`, sửa `PUT /api/auth/me`; tuần 8, XDPMHDT-123) |
 | FR-AUTH-06 | Quản lý người dùng: danh sách phân trang, tìm theo username/email/họ tên, lọc vai trò, đổi vai trò, khoá/mở khoá | Admin | Cao (yêu cầu Đề tài – module 6, Task Package 1) | Chỉ ADMIN gọi được, VISITOR → 403; không tự khoá hoặc tự đổi vai trò; tài khoản bị khoá: đăng nhập và refresh → 403, mọi refresh token bị thu hồi | W7 (chờ merge – patch 01 API, patch 02 trang `users.html`) |
 | FR-AUTH-07 | Bảo vệ trang quản trị (route guard) | Admin | Cao | Chưa đăng nhập hoặc không phải ADMIN → về trang đăng nhập | Đã có (`auth.js`) |
 | FR-ADM-01 | Menu quản trị chung và trang Tổng quan số liệu thật | Admin | Cao | Mọi trang dùng chung menu: Tổng quan, Di tích, Hiện vật, Beacon, Phản hồi, Người dùng, Tài khoản, Đăng xuất; trang đang mở được đánh dấu; số đánh giá chờ duyệt hiện cạnh Phản hồi | W7 (chờ merge – patch 02) |
@@ -398,7 +398,7 @@ OpenStreetMap (Leaflet, flutter_map); Firebase Cloud Messaging; MySQL; Redis; Ra
 
 | STT | Vấn đề | Hướng xử lý | Người chốt |
 |---|---|---|---|
-| 1 | Chưa có API sửa hồ sơ (FR-AUTH-05) | Ghi rõ trong báo cáo là ngoài phạm vi v1.0 nếu không kịp tuần 7 | Bảo |
+| 1 | ~~Chưa có API sửa hồ sơ (FR-AUTH-05)~~ Đã xử lý tuần 8 (XDPMHDT-123): `PUT /api/auth/me` và màn Sửa hồ sơ trên app | Đóng; kiểm bằng TC-139 → TC-143 | Bảo |
 | 2 | API demo Redis `/api/cache/demo` không có route riêng ở Gateway (rơi về Backend cũ) | Chỉ gọi thẳng cổng 8085 khi demo, hoặc thêm route | Phú + Bảo |
 | 3 | Bản đồ Mobile chưa có marker hiện vật (FR-SITE-04) | Chấp nhận: vào hiện vật qua danh sách của di tích | Ân |
 | 4 | Lọc đánh giá theo số sao, phân bố số sao trên Dashboard | Ngoài phạm vi v1.0 | Tường, Tuấn |
