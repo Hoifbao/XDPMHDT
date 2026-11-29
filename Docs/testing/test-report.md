@@ -284,6 +284,17 @@ Chrome + Live Server, tài khoản `admin`, `main` `8a416bf` (25/11) và `38874a
 
 Ghi chú: `fact_feedbacks.created_at` làm tròn tới mili-giây (NiFi chuyển kiểu thời gian); `dim_artifact.site_name` để NULL vì flow không ghi cột này – Dashboard lấy tên di tích bằng cách nối `dim_site` nên không ảnh hưởng.
 
+### 4.9 HTTPS qua đường hầm ngrok (Bảo, 29/11/2026, XDPMHDT-122)
+
+Hai case thêm ở tuần 8 (TC-137, TC-138, [Test Plan](test-plan.md) mục 8.14), không nằm trong 136 case của bảng tổng hợp trên. Địa chỉ: `https://skinning-silent-recopy.ngrok-free.dev` (hướng dẫn: [https-tunnel.md](../deployment/https-tunnel.md)).
+
+| Mã TC | Kết quả | Bằng chứng |
+|---|---|---|
+| TC-137 | Đạt | `curl.exe -sI` trả `HTTP/1.1 200 OK`, `Content-Type: application/json` lúc 16:14 và 16:45 UTC ngày 29/11/2026; `GET /api/heritage-sites` qua địa chỉ này trả danh sách di tích |
+| TC-138 | Đạt | Đo từ container `alpine/openssl` (không bị Avast chen): kết nối tới 18.139.9.214, `Protocol version: TLSv1.3`, `Ciphersuite: TLS_AES_128_GCM_SHA256`, `Peer certificate: CN=*.ngrok-free.dev`, `Verification: OK` |
+
+Giới hạn: (1) đo trực tiếp từ máy phát triển thấy chứng chỉ do Avast cấp (phần mềm diệt virus quét HTTPS), nên không dùng kết quả đó; báo cáo SSL Labs thất bại ở cả 12 địa chỉ (ngrok bản miễn phí không cho quét); (2) chưa chứng minh bằng thực nghiệm việc server từ chối TLS 1.0 và 1.1; (3) đây là HTTPS cho bản demo qua đường hầm, chưa phải HTTPS trên máy chủ riêng (Nginx/Caddy).
+
 ## 5. Lỗi theo mức độ
 
 | Mức độ | Hạn sửa | Tổng (lần 1) | Đã đóng | Còn mở sau lần 2 |

@@ -202,6 +202,6 @@ Chưa thực hiện tại thời điểm viết. Hướng làm dựa trên cách
 1. VPS Ubuntu 22.04+, ≥ 4 vCPU, 16 GB RAM; cài Docker Engine và Compose plugin.
 2. `git clone`, `git checkout v1.0`, tạo `Infra/.env` với mật khẩu mạnh, `JWT_SECRET` mới.
 3. `docker compose -f Infra/docker-compose.yml --profile all up -d --build`.
-4. Đặt reverse proxy (Nginx hoặc Caddy) có chứng chỉ TLS phía trước cổng 8080 để đạt yêu cầu HTTPS/TLS 1.2+ (NFR-04); tường lửa chỉ mở 80/443 (và 22). Không mở 8081–8087, 3307, 6379, 5672, 9090, 3000 ra Internet.
+4. Đặt reverse proxy (Nginx hoặc Caddy) có chứng chỉ TLS phía trước cổng 8080 để đạt yêu cầu HTTPS/TLS 1.2+ (NFR-04); tường lửa chỉ mở 80/443 (và 22). Không mở 8081–8087, 3307, 6379, 5672, 9090, 3000 ra Internet. Cho bản demo không có máy chủ riêng: xem [https-tunnel.md](https-tunnel.md) (HTTPS qua ngrok).
 5. Đưa Web Admin lên cùng tên miền (thư mục tĩnh của reverse proxy); build App với `API_BASE_URL=https://<tên miền>`.
 6. Sao lưu: `mysqldump` hằng ngày và volume `content_uploads`.

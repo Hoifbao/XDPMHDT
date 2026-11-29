@@ -236,7 +236,7 @@ Yêu cầu chung: bên nhận chống xử lý trùng theo `eventId`; tin lỗi 
 | NFR-01 | Hiệu năng | Hiện thông tin hiện vật ≤ 2 giây sau khi vào vùng beacon | Đo ≥ 20 lần trên điện thoại thật | Chưa có số đo sau sửa (Khoa, tuần 7) |
 | NFR-02 | Hiệu năng | ≥ 95% request API ≤ 2 giây; Dashboard ≤ 5 giây | k6 qua Gateway; đo Dashboard | k6 lần 1 (13/11, 500 VU): p95 toàn bộ 1,09 giây; chi tiết hiện vật 1,55 giây. Lần 2: [load-test-w7](../testing/load-test-w7.md) |
 | NFR-03 | Khả dụng | Thao tác chính trong 3–5 lần chạm; Web responsive | Thử với người dùng; nhiều kích thước màn hình | Đang sửa giao diện chặn demo (patch W7 02, 03) |
-| NFR-04 | Bảo mật | HTTPS/TLS ≥ 1.2; BCrypt; RBAC; không ghi log mật khẩu, token | Rà cấu hình; kiểm thử 401/403 | RBAC, BCrypt đạt; HTTPS khi triển khai server (tuần 8) |
+| NFR-04 | Bảo mật | HTTPS/TLS ≥ 1.2; BCrypt; RBAC; không ghi log mật khẩu, token | Rà cấu hình; kiểm thử 401/403 | RBAC, BCrypt đạt; HTTPS cho bản demo qua đường hầm ngrok (TLS 1.3, chứng chỉ `*.ngrok-free.dev` hợp lệ, đo 29/11/2026: TC-137, TC-138, xem [https-tunnel.md](../deployment/https-tunnel.md)); HTTPS trên máy chủ riêng (Nginx/Caddy) chưa triển khai |
 | NFR-05 | Mở rộng | ≥ 500 người dùng đồng thời; nhiều di tích, hàng nghìn hiện vật, hàng trăm beacon | k6 500 VU | Lần 1 đạt ngưỡng; nghẽn pool kết nối DB ở content-service (10/10 bận, tới 124 request chờ) |
 | NFR-06 | Sẵn sàng | ≥ 99% trong giờ vận hành; mất beacon vẫn xem nội dung đã tải | Giám sát uptime; tắt Bluetooth, tắt mạng | Cảnh báo ServiceDown; xem offline có trong app |
 | NFR-07 | Tin cậy | Không báo lặp; đồng bộ không mất, không trùng; tự phục hồi sau gián đoạn | Kịch bản chống lặp, đồng bộ lại; outbox sự kiện | Chống trùng `clientEventId`, `eventId`; outbox content-service |
@@ -402,7 +402,7 @@ OpenStreetMap (Leaflet, flutter_map); Firebase Cloud Messaging; MySQL; Redis; Ra
 | 2 | API demo Redis `/api/cache/demo` không có route riêng ở Gateway (rơi về Backend cũ) | Chỉ gọi thẳng cổng 8085 khi demo, hoặc thêm route | Phú + Bảo |
 | 3 | Bản đồ Mobile chưa có marker hiện vật (FR-SITE-04) | Chấp nhận: vào hiện vật qua danh sách của di tích | Ân |
 | 4 | Lọc đánh giá theo số sao, phân bố số sao trên Dashboard | Ngoài phạm vi v1.0 | Tường, Tuấn |
-| 5 | HTTPS (NFR-04) | Bật khi triển khai server tuần 8 | Bảo |
+| 5 | HTTPS (NFR-04) | Đã bật HTTPS cho bản demo qua ngrok (29/11/2026, XDPMHDT-122); HTTPS trên máy chủ riêng chưa triển khai, ghi rõ trong báo cáo | Bảo |
 | 6 | auth-service vẫn dùng `smart_heritage_db`, chưa chuyển sang `auth_db` (NiFi cũng đọc `users` từ `smart_heritage_db`) | Giữ nguyên cho v1.0 (tránh mất tài khoản mẫu sát hạn); ghi rõ trong tài liệu DB và báo cáo | Bảo + Tường |
 | 7 | Sơ đồ UML, ERD còn bản tuần 1 ở vài chỗ | Người vẽ cập nhật cho tài liệu 04_UML, 05_ERD (hạn T4 18/11) | Theo task_w7 |
 
