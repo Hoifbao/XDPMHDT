@@ -87,7 +87,9 @@ class ArtifactListApi {
 // ─────────────────────────────────────────────────────────────
 
 class ArtifactListScreen extends StatefulWidget {
-  const ArtifactListScreen({super.key});
+  /// Tên di tích để lọc sẵn (vd. mở từ Bản đồ). Không khớp hiện vật nào thì hiện tất cả.
+  final String? initialLocation;
+  const ArtifactListScreen({super.key, this.initialLocation});
 
   @override
   State<ArtifactListScreen> createState() => _ArtifactListScreenState();
@@ -119,6 +121,12 @@ class _ArtifactListScreenState extends State<ArtifactListScreen> {
       setState(() {
         _allArtifacts = items;
         _loading = false;
+        final want = widget.initialLocation;
+        if (_selectedLocation == null &&
+            want != null &&
+            items.any((a) => a.locationName == want)) {
+          _selectedLocation = want;
+        }
       });
       _applyFilters();
     } catch (_) {

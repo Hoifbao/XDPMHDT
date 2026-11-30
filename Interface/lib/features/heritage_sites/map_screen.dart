@@ -485,7 +485,8 @@ class _MapScreenState extends State<MapScreen> {
               child: ElevatedButton.icon(
                 onPressed: () => Navigator.push(context,
                     MaterialPageRoute(
-                        builder: (_) => const ArtifactListScreen())),
+                        builder: (_) =>
+                            ArtifactListScreen(initialLocation: site.name))),
                 icon: const Icon(Icons.museum_outlined, size: 16),
                 label: const Text('Xem hiện vật'),
                 style: ElevatedButton.styleFrom(
