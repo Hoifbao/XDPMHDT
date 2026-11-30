@@ -187,6 +187,8 @@ class _MapScreenState extends State<MapScreen> {
     if (!site.hasCoords) return;
     final lat = site.latitude!;
     final lng = site.longitude!;
+    // Dùng toạ độ làm điểm đến để luôn đúng vị trí. Thử tìm theo tên và địa chỉ (XDPMHDT-125)
+    // từng bị Google nhận nhầm sang cửa hàng trong cùng toà nhà (Bưu điện Trung tâm).
     final googleUri = Uri.parse(
         'https://www.google.com/maps/dir/?api=1'
         '&destination=$lat,$lng&travelmode=walking');
@@ -405,7 +407,10 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   Widget _buildSiteDetail(HeritageSiteItem site) {
-    return Container(
+    // Align để thẻ ôm vừa nội dung, không bị kéo giãn hết chiều cao ô bên dưới bản đồ
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Container(
       margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -417,6 +422,7 @@ class _MapScreenState extends State<MapScreen> {
         ],
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
@@ -458,7 +464,7 @@ class _MapScreenState extends State<MapScreen> {
                     style: const TextStyle(fontSize: 12, color: _sage)),
               ]),
             ),
-          const Spacer(),
+          const SizedBox(height: 14),
           Row(children: [
             Expanded(
               child: OutlinedButton.icon(
@@ -494,7 +500,7 @@ class _MapScreenState extends State<MapScreen> {
           ]),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildSiteList() {
@@ -745,6 +751,21 @@ String foldVietnamese(String input) {
     buffer.write(_vietnameseFold[ch] ?? ch.toLowerCase());
   }
   return buffer.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+}
+
+/// Cụm di tích dày nhất: các điểm cách điểm trung tâm cụm không quá [radiusKm].
+/// Trang chủ dùng để thu phóng vào nơi có nhiều di tích thay vì ôm cả nước (XDPMHDT-125).
+List<LatLng> densestCluster(List<LatLng> points, {double radiusKm = 50}) {
+  if (points.length < 2) return points;
+  const distance = Distance();
+  List<LatLng> best = const [];
+  for (final center in points) {
+    final cluster = points
+        .where((p) => distance.as(LengthUnit.Kilometer, center, p) <= radiusKm)
+        .toList();
+    if (cluster.length > best.length) best = cluster;
+  }
+  return best;
 }
 
 /// Di tích khớp khi mọi từ trong ô tìm kiếm có trong tên hoặc địa chỉ (không phân biệt dấu, hoa thường).
