@@ -481,11 +481,13 @@ class _HomePageState extends State<HomePage> {
 
   /// Bản đồ thu nhỏ (không kéo/zoom) trên Trang chủ; bấm vào để mở MapScreen đầy đủ.
   Widget _buildMapPreview() {
-    final points = _mapSites
+    final allPoints = _mapSites
         .where((s) => s.hasCoords)
         .map((s) => LatLng(s.latitude!, s.longitude!))
         .toList();
-    if (points.isEmpty) return _mapPlaceholder();
+    if (allPoints.isEmpty) return _mapPlaceholder();
+    // XDPMHDT-125: chỉ lấy cụm di tích dày nhất (vd. 7 điểm TP.HCM) để các ghim không chồng thành 1 dấu
+    final points = densestCluster(allPoints);
     return GestureDetector(
       onTap: () => Navigator.push(
           context, MaterialPageRoute(builder: (_) => const MapScreen())),

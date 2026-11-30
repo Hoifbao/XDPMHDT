@@ -148,12 +148,16 @@ function renderOverviewMap() {
         L.marker(point).bindPopup(escHtml(site.name)).addTo(overviewMarkers);
     });
     fitOverview();
+    // Khung co the chua co kich thuoc o lan ve dau (trang vua mo), nen fit lai sau khi trinh duyet bo cuc xong
+    setTimeout(fitOverview, 300);
 }
 
 // Thu phong de thay du moi di tich co toa do (Ha Noi, Hue, Hoi An, TP.HCM...)
 function fitOverview() {
     if (overviewMap && overviewMarkers && overviewMarkers.getLayers().length) {
-        overviewMap.fitBounds(overviewMarkers.getBounds().pad(0.1), { maxZoom: 15 });
+        // XDPMHDT-125: cập nhật lại kích thước khung trước khi tính mức zoom, tránh zoom ra cả thế giới
+        overviewMap.invalidateSize(false);
+        overviewMap.fitBounds(overviewMarkers.getBounds().pad(0.1), { maxZoom: 15, animate: false });
     }
 }
 
