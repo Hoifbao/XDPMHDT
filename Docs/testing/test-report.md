@@ -26,6 +26,7 @@ Lần 2 đạt **128/136 = 94%: 122 đạt, 6 đạt một phần (TC-46, 53, 62
 Lần 2 đạt **128/136 = 94%: 125 đạt, 3 đạt một phần (TC-62, 69, 104), 1 chặn (TC-101), 7 chưa chạy**.
 **Cập nhật 01/12 (XDPMHDT-127, 128, 129):** ghi kết quả 5 case tuần 8 TC-139 → TC-143 (sửa hồ sơ, ngôn ngữ ưu tiên; mục 4.10) và các kiểm bổ sung trên iPhone. Cả 7 case tuần 8 (TC-137 → TC-143) đều đạt.
 Tính cả tuần 8: **135/143 = 94% đã chạy: 132 đạt, 3 đạt một phần (TC-62, 69, 104), 1 chặn (TC-101), 7 chưa chạy** (yêu cầu ≥ 90% = 129/143, đạt).
+**Cập nhật 01/12 (ghi bổ sung, XDPMHDT-131):** TC-69 và TC-101 đã chạy thật ngày 29/11 trên máy ảo Android Pixel 7 với Firebase thật (mục 4.11, bằng chứng `App_nghiem_thu\TC-101_*`), cả hai **đạt**; hai dòng ở trên ghi trước khi bổ sung kết quả này. Tính lại cả tuần 8: **136/143 = 95% đã chạy: 134 đạt, 2 đạt một phần (TC-62, 104), 0 chặn, 7 chưa chạy** (yêu cầu ≥ 90% = 129/143, đạt).
 
 ## 1. Tổng hợp theo 3 cấp kiểm thử
 
@@ -33,7 +34,7 @@ Tính cả tuần 8: **135/143 = 94% đã chạy: 132 đạt, 3 đạt một ph�
 |---|---|---|
 | Unit | `mvn test` (10 module Java), `flutter test` (app) | **341/341 đạt** (Java 277, Flutter 64), 22/11; 27/11 (XDPMHDT-118): content-service 33/33, feedback-service 68/68, Flutter 89/89 – mục 2 |
 | Integration | `Docs/testing/integration-smoke.ps1 -Events` qua Gateway | **12/12 đạt**, 19/11 – mục 3 |
-| System | Test Plan, chạy tay trên Web Admin, app Android và API | Lần 1: **65/131 đã chạy, 62 đạt, 3 không đạt** (17/11, `main@761248f`); lần 2: **128 đã chạy, 125 đạt, 3 đạt một phần, 1 chặn, 7 chưa chạy** (19–27/11) – mục 4 |
+| System | Test Plan, chạy tay trên Web Admin, app Android và API | Lần 1: **65/131 đã chạy, 62 đạt, 3 không đạt** (17/11, `main@761248f`); lần 2: **129 đã chạy, 127 đạt, 2 đạt một phần, 0 chặn, 7 chưa chạy** (19–29/11; TC-69, TC-101 ghi bổ sung ở mục 4.11) – mục 4 |
 
 ## 2. Unit test
 
@@ -98,17 +99,17 @@ Dữ liệu demo: 6 hiện vật, mỗi hiện vật bản `vi`/`en` đúng ngô
 
 | Nhóm | Số case | Lần 1: đã chạy | Lần 1: đạt | Lần 2: đã chạy | Lần 2: đạt | Ghi chú |
 |---|---|---|---|---|---|---|
-| Visitor (TC-01 → TC-21, TC-51 → TC-69) | 40 | 18 | 17 | 36 | 34 | Lần 1: TC-13 không đạt. Lần 2: TC-13, TC-17 → TC-21 (API, 19/11); TC-65 → TC-68 (app, 22/11); R1 23/11: TC-02, 12, 15, 16, 54, 61, 62 (giả lập, **đạt một phần**), 64; Ân 24/11: TC-09, 51, 55; script 25/11: TC-01, 03 → 08; Bảo 26–27/11 (mục 4.6): TC-11 (lỗi 14, đạt sau XDPMHDT-116), 14, 52, 53 (đạt sau XDPMHDT-118), 56 (giả lập), 57, 63; Bảo 26/11 (mục 4.7, XDPMHDT-117): TC-69 (**đạt một phần**, phần API, thiếu Firebase). Chưa chạy: TC-10, 58, 59, 60 (cần máy thật, beacon) |
+| Visitor (TC-01 → TC-21, TC-51 → TC-69) | 40 | 18 | 17 | 36 | 35 | Lần 1: TC-13 không đạt. Lần 2: TC-13, TC-17 → TC-21 (API, 19/11); TC-65 → TC-68 (app, 22/11); R1 23/11: TC-02, 12, 15, 16, 54, 61, 62 (giả lập, **đạt một phần**), 64; Ân 24/11: TC-09, 51, 55; script 25/11: TC-01, 03 → 08; Bảo 26–27/11 (mục 4.6): TC-11 (lỗi 14, đạt sau XDPMHDT-116), 14, 52, 53 (đạt sau XDPMHDT-118), 56 (giả lập), 57, 63; Bảo 26/11 (mục 4.7, XDPMHDT-117): TC-69 (26/11 phần API **đạt một phần**; 29/11 chạy với Firebase trên máy ảo: **đạt**, mục 4.11). Chưa chạy: TC-10, 58, 59, 60 (cần máy thật, beacon) |
 | Administrator (TC-22 → TC-37, TC-70 → TC-74) | 21 | 17 | 15 | 21 | 21 | Lần 1: TC-36, TC-71 không đạt. Lần 2: TC-34, TC-35, TC-36, TC-71 (API); TC-70 (Web); R1 23/11: TC-24, 37, 72; script 25/11: TC-26, 28, 29, 30, 32; Bảo 25–27/11 (mục 4.7): TC-22, 23, 25, 27 (đạt sau XDPMHDT-116), 31, 33, 73, 74 |
 | System (TC-38 → TC-50, TC-75 → TC-85) | 24 | 16 | 16 | 23 | 23 | Lần 2 (Tường): TC-83; R1 23/11: TC-47, 75, 85; Bảo 24/11: TC-48, 78; script 25/11: TC-38 → 45, 46 (đạt sau XDPMHDT-118), 76, 82, 84; Bảo 25/11 (mục 4.7): TC-77; NiFi 27/11 (mục 4.8): TC-49, 79, 80, 81. Chưa chạy: TC-50 (cần máy thật, beacon) |
 | Tuần 6: Xuất báo cáo (TC-86, TC-108 → TC-110) | 4 | 3 | 3 | 4 | 4 | Lần 1: TC-86 chưa bấm nút trên Dashboard. Lần 2 (Tuấn, máy sạch `v1.0`, 21/11): TC-86, TC-108 → TC-110 |
 | Tuần 6: Sự kiện RabbitMQ (TC-87 → TC-100) | 14 | 5 | 5 | 14 | 14 | Lần 1: TC-87, 88, 89, 90, 94. Lần 2 (Tường): TC-89 → TC-93; Bảo 24/11: TC-98, TC-100 (đạt sau XDPMHDT-118); script 25/11: TC-87, 88, 99; Bảo 25–27/11 (mục 4.7): TC-94, 95, 96, 97 |
-| Tuần 6: Thông báo, pin, thời gian thực (TC-101 → TC-107) | 7 | 1 | 1 | 5 | 4 | Lần 1: TC-69 chỉ phần 401. Lần 2: TC-105 (Tuấn, 21/11); script 25/11: TC-103; TC-101 **Chặn** (thiếu Firebase và máy thật); Bảo 25–26/11 (mục 4.7): TC-104 (**đạt một phần**, thiếu Firebase), 106; NiFi 27/11: TC-107. Chưa chạy: TC-102 |
+| Tuần 6: Thông báo, pin, thời gian thực (TC-101 → TC-107) | 7 | 1 | 1 | 6 | 5 | Lần 1: TC-69 chỉ phần 401. Lần 2: TC-105 (Tuấn, 21/11); script 25/11: TC-103; TC-101 (29/11, mục 4.11): **đạt** trên máy ảo với Firebase thật; Bảo 25–26/11 (mục 4.7): TC-104 (**đạt một phần**, thiếu Firebase), 106; NiFi 27/11: TC-107. Chưa chạy: TC-102 |
 | Tuần 6: Hoàn thiện Mobile, Web (TC-111 → TC-119) | 9 | 3 | 3 | 9 | 9 | Lần 1: TC-116, TC-117, TC-118. Lần 2: TC-116, TC-118 (API); TC-114, TC-115, TC-117 (app, Web); Bảo 26/11 (mục 4.6): TC-111, 112, 113, 119 |
 | Tuần 6: Giám sát, kiểm thử tải (TC-120 → TC-124) | 5 | 1 | 1 | 5 | 5 | Lần 1: TC-120. Lần 2 (Bảo, 24/11): TC-120, 121, 122, 124; TC-123 (k6 500 VU) đạt theo số đo k6 21/11 (mục 4.3, [load-test-w7.md](load-test-w7.md)) |
 | Tuần 6: Trường hợp đặc biệt, bản chốt (TC-125 → TC-131) | 7 | 1 | 1 | 6 | 6 | Lần 1: chỉ TC-130 (API 403). R1 23/11: TC-131; Bảo 24/11: TC-125; script 25/11: TC-129, 130; Bảo 26/11 (mục 4.6): TC-126, 127 (lỗi 14, đạt sau XDPMHDT-116). Chưa chạy: TC-128 (cần 2 beacon thật) |
 | Tuần 7: Quản lý người dùng (TC-132 → TC-136) | 5 | — | — | 5 | 5 | Chạy 17/11 qua Gateway (Tường). Không thuộc lần 1 tuần 6 |
-| **Tổng** | **136** | **65** | **62** | **128** | **125** | Lần 1: 66 case chưa chạy. Lần 2: phần của Tường (API + app, Web), TC-132 → TC-136, phần Thống kê của Tuấn, 20 case R1 (15 case mới; TC-13, 21, 70, 133, 134 đã tính trước), 9 case của Bảo (mục 4.3), 3 case của Ân (mục 4.4), 30 case bằng script (mục 4.5); 3 đạt một phần (TC-46, TC-62, TC-100); 1 chặn (TC-101); 27/11: 13 case app, 15 case Web, 5 case NiFi, TC-123 (mục 4.3, 4.6 → 4.8); XDPMHDT-117: TC-69 (phần API, 26/11); XDPMHDT-118: TC-46, 53, 100 từ đạt một phần lên đạt; 3 đạt một phần (TC-62, 69, 104); 1 chặn (TC-101); 7 chưa chạy (TC-10, 50, 58, 59, 60, 102, 128) |
+| **Tổng** | **136** | **65** | **62** | **129** | **127** | Lần 1: 66 case chưa chạy. Lần 2: phần của Tường (API + app, Web), TC-132 → TC-136, phần Thống kê của Tuấn, 20 case R1 (15 case mới; TC-13, 21, 70, 133, 134 đã tính trước), 9 case của Bảo (mục 4.3), 3 case của Ân (mục 4.4), 30 case bằng script (mục 4.5); 3 đạt một phần (TC-46, TC-62, TC-100); 1 chặn (TC-101); 27/11: 13 case app, 15 case Web, 5 case NiFi, TC-123 (mục 4.3, 4.6 → 4.8); XDPMHDT-117: TC-69 (phần API, 26/11); XDPMHDT-118: TC-46, 53, 100 từ đạt một phần lên đạt; 2 đạt một phần (TC-62, 104); 0 chặn; 29/11: TC-69 và TC-101 đạt (mục 4.11); 7 chưa chạy (TC-10, 50, 58, 59, 60, 102, 128) |
 
 - Tỉ lệ đã chạy lần 1: **65/131 = 50%** (yêu cầu ≥ 90%, chưa đạt).
 - Tỉ lệ đạt trên số đã chạy lần 1: **62/65 = 95%**.
@@ -116,7 +117,8 @@ Dữ liệu demo: 6 hiện vật, mỗi hiện vật bản `vi`/`en` đúng ngô
 - Lần 2 sau 27/11: **128/136** case đã chạy: 125 đạt, 3 đạt một phần (sau XDPMHDT-118); TC-101 bị chặn; 7 case chưa chạy. Chi tiết 27/11: app mục 4.6, Web Admin và TC-69 (API) mục 4.7, NiFi mục 4.8, k6 mục 4.3.
 - Tỉ lệ đã chạy lần 2 (yêu cầu ≥ 90% = 123/136): **128/136 = 94%, đạt** (25/11 là 93/136 = 68%). 8 case còn lại cần điện thoại Android thật, beacon thật hoặc Firebase (mục 7).
 - Tính cả 7 case tuần 8 (TC-137 → TC-143, đều đạt): **135/143 = 94%**, đạt (yêu cầu ≥ 90% = 129/143); 7 case chưa chạy không đổi (TC-10, 50, 58, 59, 60, 102, 128).
-- Tỉ lệ đạt của case ưu tiên Cao (yêu cầu ≥ 90%): 101 case C, đã chạy 96, đạt 94 = **98%, đạt** (2 đạt một phần: TC-62, 104; chưa chạy hoặc chặn: TC-10, 58, 59, 60, 101).
+- Ghi bổ sung TC-69, TC-101 (đạt trên máy ảo, 29/11, mục 4.11): lần 2 **129/136 = 95%** (127 đạt, 2 đạt một phần: TC-62, 104; 0 chặn; 7 chưa chạy); tính cả 7 case tuần 8: **136/143 = 95%**, 134 đạt.
+- Tỉ lệ đạt của case ưu tiên Cao (yêu cầu ≥ 90%): 101 case C, đã chạy 96, đạt 94 = **98%, đạt** (2 đạt một phần: TC-62, 104; chưa chạy hoặc chặn: TC-10, 58, 59, 60, 101). Sau khi ghi TC-101 (đạt, 29/11): 97 đã chạy, 95 đạt = 98%; thêm 7 case C của tuần 8 (đều đạt): **104 đã chạy, 102 đạt = 98%**.
 
 ### 4.1 Chạy lại phần Thống kê trên máy sạch `v1.0` (Tuấn, 21/11/2026)
 
@@ -262,7 +264,7 @@ Chrome + Live Server, tài khoản `admin`, `main` `8a416bf` (25/11) và `38874a
 | TC-27 | CRUD hiện vật trên CMS | Đạt | Tạo, sửa, xoá "QA TC-27" đều lưu thật; thiếu bản dịch thì báo "Bản dịch cần tiêu đề và nội dung thuyết minh". 25/11 trang chưa có tìm kiếm, lọc; 27/11 thêm trong XDPMHDT-116 và chạy lại: "bia tien si" (không dấu) → Bia Tiến sĩ; lọc Hoàng thành Thăng Long → 3 hiện vật; "kvc" → Khuê Văn Các; "xyz" → "Không có hiện vật khớp bộ lọc." | TC-27_1 → 10 |
 | TC-31 | Gán beacon cho hiện vật cùng di tích | Đạt | Gán beacon 1/3 (id 4) cho Bia Tiến sĩ: cột Hiện vật đổi ngay; bỏ gán về "(Chưa gán)" | TC-31_1 → 3 |
 | TC-33 | Danh sách beacon có trạng thái và pin | Đạt | Có cột Trạng thái, Pin; lọc Văn Miếu ra 3 beacon; beacon 1/3 "Không hoạt động", 15% | TC-33_1 → 2 |
-| TC-69 | Thông báo FCM (phần API) | Đạt một phần | Chạy 26/11 bằng PowerShell qua Gateway: `POST /api/me/devices` không token → 401; `visitor_an` → 201 (`isNew` true, `welcomeNotificationSent` false), `beacon_db.devices` có dòng `user_id` 2; `GET /api/me/devices` chỉ trả `tokenPreview` (không lộ token đầy đủ); `/api/me/devices/test`: 0 thiết bị gửi được. Phần điện thoại nhận thông báo chưa kiểm (thiếu Firebase, máy Android thật). Thiết bị thử đã xoá | Log terminal |
+| TC-69 | Thông báo FCM (phần API; phần máy ảo chạy lại 29/11 ở mục 4.11 → **Đạt**) | Đạt một phần (26/11) | Chạy 26/11 bằng PowerShell qua Gateway: `POST /api/me/devices` không token → 401; `visitor_an` → 201 (`isNew` true, `welcomeNotificationSent` false), `beacon_db.devices` có dòng `user_id` 2; `GET /api/me/devices` chỉ trả `tokenPreview` (không lộ token đầy đủ); `/api/me/devices/test`: 0 thiết bị gửi được. Phần điện thoại nhận thông báo chưa kiểm (thiếu Firebase, máy Android thật). Thiết bị thử đã xoá | Log terminal |
 | TC-73 | Quản lý danh sách ngôn ngữ | Đạt | Thêm `fr` đang hoạt động: dropdown có en, fr, vi; tắt `fr`: chỉ còn en, vi; đã tắt lại | TC-73_1 → 3 |
 | TC-74 | Upload file media | Đạt | Ảnh hợp lệ tải lên, link qua Gateway (sau lỗi 13); file sai định dạng: "File rỗng hoặc định dạng không hỗ trợ"; 27/11: ảnh 12 MB báo "Tệp quá lớn: ảnh tối đa 10 MB, audio 30 MB, video 100 MB." | TC-74_1 → 4 |
 | TC-77 | Swagger gom tại Gateway | Đạt | Chọn được 7 service + backend-cu; Authorize bằng token; thử API trả 200; API có mô tả | TC-77_1 → 3 |
@@ -321,6 +323,17 @@ Kiểm bổ sung trên iPhone (không có mã TC):
 
 Sau mỗi ca lỗi, hệ thống khôi phục và bản đồ tải lại đủ 7 di tích. Giới hạn: khi lỗi, tiêu đề vẫn hiện "7 di tích" và bản đồ giữ ghim cũ (dữ liệu đã tải trước đó); chưa đo thực tế kiểu lỗi "quá 10 giây" (đã có test unit).
 
+### 4.11 FCM trên máy ảo Android với Firebase thật: TC-69, TC-101 (Bảo, 29/11/2026)
+
+Chạy trên máy ảo Android Pixel 7 (Google Play), tài khoản `visitor_mai` (userId 3), dự án Firebase `smart-heritage-bao`. beacon-service gửi FCM bằng service account gắn qua file compose phụ trên máy Bảo (ngoài repo, không commit). Bằng chứng: `App_nghiem_thu\TC-101_1.png`, `TC-101_2.png`, `TC-101_log_beacon.txt` (trích `docker logs smart_heritage_beacon`).
+
+| Mã TC | Nội dung | Kết quả | Ghi chú | Ảnh |
+|---|---|---|---|---|
+| TC-69 | Thông báo FCM tới thiết bị | Đạt | Firebase Admin khởi tạo từ service account; `POST /api/me/devices` đăng ký thiết bị `platform=android`; `POST /api/me/devices/test` gửi thành công tới token của máy ảo (log beacon-service nhiều lần `[FCM] Gửi thành công`); thông báo thử hiện trên máy ảo | TC-101_1 |
+| TC-101 | Du khách nhận thông báo khi đánh giá được duyệt | Đạt | Admin `PATCH /api/admin/feedbacks/3/status` = `APPROVED` → sự kiện `feedback.approved` (RabbitMQ) → beacon-service gửi FCM, log `gửi thông báo thành công 1/1 thiết bị của userId 3`; thông báo hiện khi app ở nền | TC-101_2 |
+
+Giới hạn: thiết bị là máy ảo, chưa có điện thoại Android thật; thông báo chỉ hiện khi app ở nền (chưa xử lý khi app đang mở). TC-104 (admin nhận cảnh báo pin trên điện thoại) và TC-102 chưa kiểm.
+
 ## 5. Lỗi theo mức độ
 
 | Mức độ | Hạn sửa | Tổng (lần 1) | Đã đóng | Còn mở sau lần 2 |
@@ -377,11 +390,7 @@ thay `idx_fact_visits_artifact_date` (DB cũ chạy `Infra/analytics_w8_cover_in
 | TC-36 | Không đạt | `GET /api/artifacts/2/rating-summary` trả 200 với averageRating=3.5, totalRatings=2. Test Plan mẫu kỳ vọng 4.0 và 1 | **Đạt** | DB lúc chạy lần 1 đã có thêm đánh giá được duyệt từ các bài test khác. Trên DB vừa đưa về mẫu: `4.0` / `1`. Đã ghi tiền điều kiện vào Test Plan. Không phải lỗi code |
 | TC-71 | Không đạt | `PUT /api/ibeacons/1/position` qua Gateway 8080 trả 404. Gọi thẳng beacon-service cổng 8084 với cùng body trả 200 | **Đạt** | Lần 1 Gateway chạy bằng Maven thiếu `BEACON_SERVICE_URL` nên route về Backend cũ. Chạy bằng docker-compose (đủ biến): 200. Lỗi môi trường, không phải lỗi code |
 
-**Case bị chặn ở lần 2:**
-
-| Mã TC | Kết quả | Lý do | Cần để chạy |
-|---|---|---|---|
-| TC-101 | Chặn | Du khách nhận thông báo FCM khi được duyệt: chưa có `Interface/android/app/google-services.json`, khoá service account Firebase và điện thoại Android thật. Code gửi sự kiện (feedback-service) và nhận, gửi FCM (beacon-service, PR #62) đã có | File cấu hình Firebase + 1 điện thoại Android thật |
+**Case bị chặn ở lần 2:** không còn. TC-101 từng bị chặn (thiếu Firebase) đã chạy và đạt ngày 29/11 trên máy ảo Android (mục 4.11).
 
 **Case chưa chạy ở lần 2 (7):** cần thiết bị nhóm không có (không ai có điện thoại Android; máy ảo không có BLE thật).
 
@@ -395,7 +404,7 @@ thay `idx_fact_visits_artifact_date` (DB cũ chạy `Infra/analytics_w8_cover_in
 | TC-102 | Admin được báo có đánh giá mới | Firebase + điện thoại Android |
 | TC-128 | 2 beacon gần nhau | Điện thoại Android + 2 beacon |
 
-TC-69 đã chạy phần API ngày 26/11 (đạt một phần, mục 4.7); phần điện thoại nhận thông báo vẫn cần Firebase + điện thoại Android.
+TC-69 chạy phần API ngày 26/11 (đạt một phần, mục 4.7) và đạt đủ ngày 29/11 trên máy ảo Android với Firebase thật (mục 4.11); chưa kiểm trên điện thoại Android thật.
 
 Phần quét đã kiểm thay bằng giả lập trên máy ảo (TC-56, TC-62, TC-126) và unit test chống nhảy beacon (PR #92).
 
@@ -403,11 +412,13 @@ Phần quét đã kiểm thay bằng giả lập trên máy ảo (TC-56, TC-62, 
 
 ## 8. Kết luận
 
+- **Cập nhật 01/12:** sau khi ghi TC-69 và TC-101 (đạt ngày 29/11, mục 4.11) và 7 case tuần 8, tổng kết hiện tại là **136/143 = 95% đã chạy: 134 đạt, 2 đạt một phần (TC-62, 104), 0 chặn, 7 chưa chạy**; case ưu tiên Cao đạt 102/104 = 98%. Các dòng cũ bên dưới là số liệu tại thời điểm ghi.
+
 - Đạt tiêu chí kết thúc kiểm thử lần 1 (chạy ≥ 90% Test Plan, mọi lỗi có Issue): **Không**. Đã chạy 65/131 case.
 - Lần 2 (19–25/11, trên `v1.0` rồi `main` sau các PR sửa lỗi): 93 case đã chạy: 90 đạt, 3 đạt một phần (TC-46 chậm ~4 s, TC-62 giả lập, TC-100 thiếu panel Grafana), 1 case chặn (TC-101). 3 case không đạt của lần 1 đều đạt
   và đều không phải lỗi code. Luồng Đánh giá đầy đủ trên app và Web (gửi, sửa, chờ duyệt, duyệt, ẩn, điểm trung bình, số chờ duyệt) đạt;
   Thống kê trên máy sạch 5/5 đạt; giám sát và cảnh báo (TC-48, 78, 120 → 122, 124) đạt.
 - Đạt tiêu chí kết thúc kiểm thử lần 2 (chạy ≥ 90% Test Plan): **đạt** sau 27/11: 128/136 = 94% (125 đạt, 3 đạt một phần, 1 chặn, 7 chưa chạy vì thiếu thiết bị); case ưu tiên Cao đạt 94/96 = 98%. XDPMHDT-118 đưa TC-46 (hạn chờ tổng 1,5 s), TC-53 (tìm kiếm Bản đồ), TC-100 (panel DLQ Grafana) lên đạt. Hồi quy R1 (20 case, mục 4.2): 19 đạt, 1 đạt một phần (TC-62, giả lập). (Bản 25/11: 93/136 = 68%.)
 - Lỗi còn tồn: không có Blocker, Critical, Major; 14 lỗi Minor đều đã sửa: 1 ngày 22/11 (script DB), 6 ngày 23/11 (PR #96), 1 ngày 23/11 (PR #98, giờ UTC), 1 ngày 23/11 (PR #101, treo quyền màn Quét iBeacon), 2 ngày 25/11 (PR #88, #104, Yêu thích và Lịch sử khi mất mạng), 1 ngày 25/11 (XDPMHDT-114, Gateway trả 503 khi service vừa tắt). Lọc di tích với 1.000.000 lượt giảm từ ~25 s xuống 0,53 s (PR #98). Thêm lỗi 13 (PR #107, link upload media) và lỗi 14 (XDPMHDT-116, màn Quét khi bị từ chối quyền).
-- Rủi ro cho buổi bảo vệ: thông báo FCM chưa chạy trên máy thật (TC-69 mới kiểm phần API, TC-101 chặn); app chỉ kiểm trên máy ảo; các phần lần 1 chưa chạy
+- Rủi ro cho buổi bảo vệ: thông báo FCM mới chạy trên máy ảo Android (TC-69, TC-101 đạt ngày 29/11), chưa kiểm trên điện thoại Android thật; app chỉ kiểm trên máy ảo; các phần lần 1 chưa chạy
   (NiFi, k6 500 VU lần 2) đã chạy và đạt ngày 27/11 (mục 4.3, 4.8); 7 case cần điện thoại, beacon thật, Firebase chưa chạy (mục 7).
