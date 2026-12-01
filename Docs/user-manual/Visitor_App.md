@@ -75,7 +75,7 @@ Các khối trên màn hình, từ trên xuống:
 | Khám phá di sản | Nút mở bản đồ di tích | Xem mục 5 |
 | Mô phỏng beacon | Nút giả lập phát hiện beacon – **chỉ có ở bản chạy chế độ demo** (xem mục 6.2) | Xem mục 6.2 |
 | Bản đồ di sản | Khung *Các di tích trong hệ thống* (nhãn *OpenStreetMap*) + nút *Mở bản đồ di tích* | Bấm để mở bản đồ (mục 5) |
-| Hiện vật nổi bật | Danh sách hiện vật kèm ảnh, nhãn beacon, mô tả ngắn | Bấm **Mở câu chuyện** để mở chi tiết (mục 7) |
+| Hiện vật nổi bật | Danh sách hiện vật kèm ảnh, nhãn (beacon hoặc tên di tích), mô tả ngắn; ngoài 2 thẻ đầu, app lấy thêm vài hiện vật của các di tích khác từ máy chủ | Bấm **Mở câu chuyện** để mở chi tiết (mục 7) |
 | Hành trình của bạn | Nút **Xem lịch sử tham quan** – mở lịch sử thật lấy từ máy chủ | Xem mục 9 |
 | Quét iBeacon (BLE / iBeacon) | Nút **Phát hiện hiện vật gần bạn (demo)** và **Quét iBeacon thật** | Xem mục 6 |
 

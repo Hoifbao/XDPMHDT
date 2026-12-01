@@ -80,6 +80,52 @@ class ArtifactListApi {
         .where((a) => a.status == 'ACTIVE')
         .toList();
   }
+
+  /// Chọn hiện vật bổ sung cho mục "Hiện vật nổi bật" ở Trang chủ.
+  /// Mỗi vòng lấy 1 hiện vật của mỗi di tích (ưu tiên hiện vật có ảnh); di tích chưa có
+  /// hiện vật nào trong [excludeIds] đứng trước. Không lấy hiện vật nằm trong [excludeIds].
+  static List<ArtifactSummary> pickFeatured(
+    List<ArtifactSummary> items, {
+    Set<int> excludeIds = const {},
+    int max = 4,
+  }) {
+    final shownLocations = <String>{
+      for (final a in items)
+        if (excludeIds.contains(a.id)) a.locationName,
+    };
+    final groups = <String, List<ArtifactSummary>>{};
+    for (final a in items) {
+      if (excludeIds.contains(a.id)) continue;
+      groups.putIfAbsent(a.locationName, () => []).add(a);
+    }
+    for (final key in groups.keys.toList()) {
+      final list = groups[key]!;
+      final withImage =
+          list.where((a) => (a.thumbnailUrl ?? '').isNotEmpty).toList();
+      final noImage = list.where((a) => (a.thumbnailUrl ?? '').isEmpty).toList();
+      groups[key] = [...withImage, ...noImage];
+    }
+    final keys = [
+      ...groups.keys.where((k) => !shownLocations.contains(k)),
+      ...groups.keys.where(shownLocations.contains),
+    ];
+    final result = <ArtifactSummary>[];
+    var round = 0;
+    while (result.length < max) {
+      var added = false;
+      for (final key in keys) {
+        final list = groups[key]!;
+        if (round < list.length) {
+          result.add(list[round]);
+          added = true;
+          if (result.length >= max) break;
+        }
+      }
+      if (!added) break;
+      round++;
+    }
+    return result;
+  }
 }
 
 // ─────────────────────────────────────────────────────────────
