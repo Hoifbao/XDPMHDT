@@ -19,6 +19,25 @@ class AppLang {
   static void set(String lang) => current.value = ui(lang);
 }
 
+/// Áp ngôn ngữ ưu tiên của hồ sơ lên giao diện khi mở app hoặc đăng nhập.
+///
+/// Chỉ áp lại khi ngôn ngữ của hồ sơ đổi so với lần trước, để không ghi đè
+/// lựa chọn tạm ở nút VI/EN mỗi khi thông tin người dùng được làm mới.
+/// Chưa đăng nhập ([preferred] = null) → giữ nguyên giao diện hiện tại.
+class AppLangSync {
+  String? _last;
+
+  void apply(String? preferred) {
+    if (preferred == null) {
+      _last = null;
+      return;
+    }
+    if (preferred == _last) return;
+    _last = preferred;
+    AppLang.set(preferred);
+  }
+}
+
 /// Chữ giao diện theo [lang] (bỏ trống = ngôn ngữ đang chọn).
 /// Thiếu key → trả lại chính key để dễ phát hiện khi chạy thử.
 String tr(String key, [String? lang]) {

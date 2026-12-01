@@ -38,6 +38,12 @@ void main() {
     AuthService.rawClient = inner;
     // Khôi phục phiên đăng nhập đã lưu (JWT) trước khi vẽ giao diện
     await AuthService.init();
+    // Áp ngôn ngữ ưu tiên của hồ sơ lên giao diện (lúc mở app và sau khi đăng nhập)
+    final langSync = AppLangSync();
+    langSync.apply(AuthService.currentUser.value?.preferredLanguage);
+    AuthService.currentUser.addListener(
+      () => langSync.apply(AuthService.currentUser.value?.preferredLanguage),
+    );
     // Prefetch registry iBeacon 1 lần khi mở app (cache 30 phút + đĩa)
     unawaited(BeaconService.getRegistry());
     // Sprint 5 – FCM: nếu đã đăng nhập thì lấy token (Firebase) + POST /api/me/devices;
