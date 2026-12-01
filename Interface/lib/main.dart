@@ -14,7 +14,7 @@ import 'features/notify/device_registration_service.dart';
 import 'features/heritage_sites/map_screen.dart'; // Ân W5
 import 'screens/artifact_detail_screen.dart';
 import 'screens/recent_artifacts_screen.dart';
-import 'screens/artifact_list_screen.dart' show ArtifactListApi;
+import 'screens/artifact_list_screen.dart' show ArtifactListApi, ArtifactSummary;
 import 'package:flutter_map/flutter_map.dart'
     show FlutterMap, MapOptions, TileLayer, MarkerLayer, Marker, InteractionOptions, InteractiveFlag, CameraFit;
 import 'package:latlong2/latlong.dart' show LatLng;
@@ -114,7 +114,28 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  /// Lấy ảnh đại diện thật từ API cho thẻ "Hiện vật nổi bật" (khớp theo id).
+  /// Đã thêm hiện vật từ API vào mục "Hiện vật nổi bật" chưa (chỉ thêm một lần).
+  bool _extrasAdded = false;
+
+  /// Thẻ "Hiện vật nổi bật" dựng từ một hiện vật của API (ngoài 2 thẻ mặc định của Văn Miếu).
+  Map<String, dynamic> _featuredFromSummary(ArtifactSummary a) {
+    final detail = [a.period, a.material].whereType<String>().join(' · ');
+    final text = detail.isEmpty ? a.locationName : detail;
+    final site = a.locationName.isEmpty ? 'Di tích Smart Heritage' : a.locationName;
+    return {
+      'id': a.id,
+      'name': a.name,
+      'historyName': a.name,
+      'siteName': site,
+      'beacon': site,
+      'description': text,
+      'descriptionVi': text,
+      'image': a.thumbnailUrl ?? '',
+    };
+  }
+
+  /// Lấy ảnh đại diện thật từ API cho thẻ "Hiện vật nổi bật" (khớp theo id), và bổ sung
+  /// vài hiện vật của các di tích khác (vd TP.HCM) lấy từ API.
   /// Lỗi mạng/API: giữ nguyên khung placeholder, không báo lỗi.
   Future<void> _loadArtifactImages() async {
     try {
@@ -124,10 +145,21 @@ class _HomePageState extends State<HomePage> {
         for (final a in items)
           if ((a.thumbnailUrl ?? '').isNotEmpty) a.id: a.thumbnailUrl!,
       };
+      final extras = _extrasAdded
+          ? const <ArtifactSummary>[]
+          : ArtifactListApi.pickFeatured(
+              items,
+              excludeIds: {for (final a in artifacts) (a['id'] as num).toInt()},
+              max: 4,
+            );
       setState(() {
         for (final artifact in artifacts) {
           final url = thumbs[artifact['id']];
           if (url != null) artifact['image'] = url;
+        }
+        if (!_extrasAdded) {
+          _extrasAdded = true;
+          artifacts.addAll(extras.map(_featuredFromSummary));
         }
       });
     } catch (_) {
