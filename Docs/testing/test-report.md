@@ -3,7 +3,7 @@
 | Mục | Nội dung |
 |---|---|
 | Người lập | Tường (đầu mối QA), Ân (System Testing) |
-| Căn cứ | [Test Plan](test-plan.md) (136 test case); `task_w7_chi_tiet` mục III.5 |
+| Căn cứ | [Test Plan](test-plan.md) (143 test case: 136 case tuần 6–7 và 7 case tuần 8, mục 4.9, 4.10); `task_w7_chi_tiet` mục III.5 |
 | Lần 1 (System Testing) | 10/11/2026 – 15/11/2026, bản chốt code 18:00 13/11 |
 | Lần 2 (hồi quy) | 19/11/2026 (API Đánh giá, Tường), 21/11/2026 (Thống kê trên máy sạch `v1.0`, Tuấn), 22/11/2026 (app, Web – phần D, Bảo chạy), 23/11/2026 (20 case R1, Bảo chạy thay Ân, mục 4.2), 24/11/2026 (giám sát, sự kiện, ngoại tuyến – Bảo, mục 4.3; app – Ân, mục 4.4) và 25/11/2026 (nghiệm thu lỗi Minor 10, 11; 30 case API, MySQL, RabbitMQ, Docker – Bảo, mục 4.5); 25–27/11/2026 (13 case app, 15 case Web Admin, 5 case NiFi, TC-123 – Bảo, mục 4.6 → 4.8) |
 | Bản kiểm thử cuối | tag `v1.0` = `2a6e9e7`. Phần D chạy trên `main` `31853e6` = `v1.0` + bản iOS (#90); backend và app Android không đổi so với `v1.0` |
@@ -24,6 +24,8 @@ Lần 2 đạt **127/136 = 93% (yêu cầu ≥ 90%): 122 đạt, 5 đạt một 
 Lần 2 đạt **128/136 = 94%: 122 đạt, 6 đạt một phần (TC-46, 53, 62, 69, 100, 104), 1 chặn (TC-101), 7 chưa chạy** (mục 7).
 **Cập nhật 27/11 (XDPMHDT-118):** sửa và chạy lại 3 case đạt một phần: TC-46 (503 sau 1.777 / 1.712 ms nhờ hạn chờ tổng 1,5 s khi gọi service khác), TC-53 (thêm ô tìm kiếm không dấu ở màn Bản đồ), TC-100 (thêm panel DLQ trên Grafana).
 Lần 2 đạt **128/136 = 94%: 125 đạt, 3 đạt một phần (TC-62, 69, 104), 1 chặn (TC-101), 7 chưa chạy**.
+**Cập nhật 01/12 (XDPMHDT-127, 128, 129):** ghi kết quả 5 case tuần 8 TC-139 → TC-143 (sửa hồ sơ, ngôn ngữ ưu tiên; mục 4.10) và các kiểm bổ sung trên iPhone. Cả 7 case tuần 8 (TC-137 → TC-143) đều đạt.
+Tính cả tuần 8: **135/143 = 94% đã chạy: 132 đạt, 3 đạt một phần (TC-62, 69, 104), 1 chặn (TC-101), 7 chưa chạy** (yêu cầu ≥ 90% = 129/143, đạt).
 
 ## 1. Tổng hợp theo 3 cấp kiểm thử
 
@@ -113,6 +115,7 @@ Dữ liệu demo: 6 hiện vật, mỗi hiện vật bản `vi`/`en` đúng ngô
 - Lần 2 (19–25/11): **93/136** case đã chạy: 90 đạt, 3 đạt một phần (TC-46, TC-62, TC-100); TC-101 bị chặn. Kết quả từng case phần Đánh giá: [regression-w7-feedback.md](regression-w7-feedback.md); phần Thống kê: mục 4.1; R1: mục 4.2; giám sát, sự kiện, ngoại tuyến: mục 4.3; app (Ân): mục 4.4; API, MySQL, RabbitMQ, Docker: mục 4.5.
 - Lần 2 sau 27/11: **128/136** case đã chạy: 125 đạt, 3 đạt một phần (sau XDPMHDT-118); TC-101 bị chặn; 7 case chưa chạy. Chi tiết 27/11: app mục 4.6, Web Admin và TC-69 (API) mục 4.7, NiFi mục 4.8, k6 mục 4.3.
 - Tỉ lệ đã chạy lần 2 (yêu cầu ≥ 90% = 123/136): **128/136 = 94%, đạt** (25/11 là 93/136 = 68%). 8 case còn lại cần điện thoại Android thật, beacon thật hoặc Firebase (mục 7).
+- Tính cả 7 case tuần 8 (TC-137 → TC-143, đều đạt): **135/143 = 94%**, đạt (yêu cầu ≥ 90% = 129/143); 7 case chưa chạy không đổi (TC-10, 50, 58, 59, 60, 102, 128).
 - Tỉ lệ đạt của case ưu tiên Cao (yêu cầu ≥ 90%): 101 case C, đã chạy 96, đạt 94 = **98%, đạt** (2 đạt một phần: TC-62, 104; chưa chạy hoặc chặn: TC-10, 58, 59, 60, 101).
 
 ### 4.1 Chạy lại phần Thống kê trên máy sạch `v1.0` (Tuấn, 21/11/2026)
@@ -294,6 +297,29 @@ Hai case thêm ở tuần 8 (TC-137, TC-138, [Test Plan](test-plan.md) mục 8.1
 | TC-138 | Đạt | Đo từ container `alpine/openssl` (không bị Avast chen): kết nối tới 18.139.9.214, `Protocol version: TLSv1.3`, `Ciphersuite: TLS_AES_128_GCM_SHA256`, `Peer certificate: CN=*.ngrok-free.dev`, `Verification: OK` |
 
 Giới hạn: (1) đo trực tiếp từ máy phát triển thấy chứng chỉ do Avast cấp (phần mềm diệt virus quét HTTPS), nên không dùng kết quả đó; báo cáo SSL Labs thất bại ở cả 12 địa chỉ (ngrok bản miễn phí không cho quét); (2) chưa chứng minh bằng thực nghiệm việc server từ chối TLS 1.0 và 1.1; (3) đây là HTTPS cho bản demo qua đường hầm, chưa phải HTTPS trên máy chủ riêng (Nginx/Caddy).
+
+### 4.10 Sửa hồ sơ, ngôn ngữ và thông báo lỗi bản đồ (Bảo, 01/12/2026, XDPMHDT-123, 125, 127, 128, 129)
+
+Năm case thêm ở tuần 8 (TC-139 → TC-143, [Test Plan](test-plan.md) mục 8.15), không nằm trong 136 case của bảng tổng hợp ở mục 1. API chạy bằng `Chay_R1_v2.ps1` (18/18 đạt). App chạy trên iPhone 15 Pro Max, IPA từ GitHub Actions run #11 (`main` `7633992`), qua địa chỉ `https://skinning-silent-recopy.ngrok-free.dev`. Ảnh: thư mục `iPhone_nghiem_thu`.
+
+| Mã TC | Kết quả | Bằng chứng |
+|---|---|---|
+| TC-139 | Đạt | `PUT /api/auth/me` với `preferredLanguage` "EN" trả 200, giá trị lưu là `en`; `GET /api/auth/me` trả cùng giá trị |
+| TC-140 | Đạt | `fullName` "  Tran Binh " được cắt khoảng trắng thành "Tran Binh" (API và hồ sơ trên iPhone) |
+| TC-141 | Đạt | Body rỗng, ngôn ngữ sai, tên dài hơn 100 ký tự: cả 3 lần trả 400, hồ sơ không đổi |
+| TC-142 | Đạt | Không có token: 401 |
+| TC-143 | Đạt | Chọn English → Lưu → vuốt tắt app → mở lại: Trang chủ vẫn tiếng Anh (`TC-143_1.png`, `TC-143_2.png`). Lỗi ban đầu (Trang chủ quay về tiếng Việt khi mở lại) đã sửa ở XDPMHDT-127 |
+
+Kiểm bổ sung trên iPhone (không có mã TC):
+
+| Hạng mục | Kết quả | Bằng chứng |
+|---|---|---|
+| XDPMHDT-128, Trang chủ lấy thêm hiện vật từ API | Đạt | 6 thẻ: Khuê Văn Các, Bia Tiến sĩ, Đoan Môn, Dinh Độc Lập, Bưu điện Trung tâm, Nhà thờ Đức Bà (`Home_noibat_1.png`); mô phỏng beacon vẫn mở Khuê Văn Các (`TC-61_1.png`) |
+| XDPMHDT-129, ca A: tắt ngrok | Đạt | "Máy chủ từ chối yêu cầu (mã 404)." (`Map_loi_A.png`) |
+| XDPMHDT-129, ca B: dừng gateway | Đạt | "Máy chủ đang lỗi hoặc chưa sẵn sàng (mã 502). Thử lại sau ít phút." (`Map_loi_B.png`) |
+| XDPMHDT-129, ca C: chế độ máy bay | Đạt | "Không kết nối được tới máy chủ skinning-silent-recopy.ngrok-free.dev. Kiểm tra mạng và địa chỉ máy chủ." (`Map_loi_C.png`) |
+
+Sau mỗi ca lỗi, hệ thống khôi phục và bản đồ tải lại đủ 7 di tích. Giới hạn: khi lỗi, tiêu đề vẫn hiện "7 di tích" và bản đồ giữ ghim cũ (dữ liệu đã tải trước đó); chưa đo thực tế kiểu lỗi "quá 10 giây" (đã có test unit).
 
 ## 5. Lỗi theo mức độ
 
