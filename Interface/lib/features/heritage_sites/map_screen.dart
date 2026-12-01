@@ -157,11 +157,11 @@ class _MapScreenState extends State<MapScreen> {
       if (!mounted) return;
       setState(() { _sites = list; _loadingSites = false; });
       _mapController.move(LatLng(pos.latitude, pos.longitude), 13);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _loadingSites = false;
-        _sitesError = 'Không tải được danh sách di tích. Kiểm tra kết nối mạng.';
+        _sitesError = HeritageSiteService.describeError(e);
       });
     }
   }
@@ -172,11 +172,11 @@ class _MapScreenState extends State<MapScreen> {
       final list = await HeritageSiteService.getAll();
       if (!mounted) return;
       setState(() { _sites = list; _loadingSites = false; });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() {
         _loadingSites = false;
-        _sitesError = 'Không tải được danh sách di tích. Kiểm tra kết nối mạng.';
+        _sitesError = HeritageSiteService.describeError(e);
       });
     }
   }
