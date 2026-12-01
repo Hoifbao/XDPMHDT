@@ -136,7 +136,7 @@ Bảng đối chiếu mọi yêu cầu Đề tài (theo [SRS Phụ lục A](../r
 
 - Kết quả đạt được: …
 - Hạn chế: … (lấy từ SRS mục 9 và Test Report)
-- Hướng phát triển: triển khai server và HTTPS; marker hiện vật trên bản đồ; gợi ý lộ trình bằng AI; AR; định vị trong nhà chính xác hơn.
+- Hướng phát triển: triển khai server và HTTPS; marker hiện vật trên bản đồ; gợi ý lộ trình bằng AI; AR; định vị trong nhà chính xác hơn; đọc mức pin beacon tự động qua Eddystone-TLM (điện áp pin, quy đổi sang %) hoặc GATT Battery Service (0x180F), do app nhân viên hoặc thiết bị quét cố định tại di tích báo về endpoint riêng có xác thực, thay cho nhập tay (hiện `PUT /api/ibeacons/{id}/battery` do Admin nhập hoặc giả lập vì gói tin iBeacon không chứa mức pin).
 
 ## Tài liệu tham khảo
 
