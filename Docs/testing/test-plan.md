@@ -13,6 +13,7 @@
 - Thêm 5 test case quản lý người dùng (TC-132 → TC-136, mục 8.13), dùng cho kiểm thử lần 2 (hồi quy).
 - 29/11 (tuần 8, XDPMHDT-122): thêm 2 test case HTTPS qua ngrok (TC-137, TC-138, mục 8.14).
 - 30/11 (tuần 8, XDPMHDT-123): thêm 5 test case sửa hồ sơ và ngôn ngữ ưu tiên (TC-139 → TC-143, mục 8.15).
+- 01/12 (tuần 8, XDPMHDT-127, 128, 129): ghi kết quả TC-139 → TC-143 và các kiểm bổ sung trên iPhone (Trang chủ hiện vật nổi bật, thông báo lỗi bản đồ theo loại lỗi) vào Test Report mục 4.10; không thêm test case mới.
 - 19/11: TC-36 ghi rõ tiền điều kiện (DB vừa đưa về mẫu); TC-13 đổi sang luồng app đang dùng
   (registry rồi `GET /api/artifacts/{id}`), không kiểm endpoint cũ `GET /api/artifacts/beacon/{uuid}`.
 
