@@ -76,8 +76,8 @@ const Map<String, Map<String, String>> _strings = {
   'mapEyebrow': {'vi': 'BẢN ĐỒ DI SẢN', 'en': 'HERITAGE MAP'},
   'mapTitle': {'vi': 'Các di tích trong hệ thống', 'en': 'Heritage sites in the system'},
   'mapHint': {
-    'vi': 'Ứng dụng sẽ tự động phát hiện iBeacon khi bạn đến gần hiện vật.',
-    'en': 'The app automatically detects iBeacons when you get close to an artifact.',
+    'vi': 'Mở màn Quét iBeacon và đến gần hiện vật, ứng dụng sẽ hiện nội dung hiện vật đó.',
+    'en': 'Open iBeacon Scan and walk close to an artifact; the app will show its content.',
   },
   'openMap': {'vi': 'Mở bản đồ di tích', 'en': 'Open heritage map'},
   'featuredArtifacts': {'vi': 'Hiện vật nổi bật', 'en': 'Featured artifacts'},

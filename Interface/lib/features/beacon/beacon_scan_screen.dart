@@ -105,6 +105,11 @@ class _BeaconScanScreenState extends State<BeaconScanScreen>
     _bluetoothSub?.cancel();
     _tickTimer?.cancel();
     _registryRefreshTimer?.cancel();
+    // Rời màn quét khi đang trong vùng: vẫn ghi lượt tham quan (không dùng setState trong dispose)
+    final leaveTime = DateTime.now();
+    for (final entry in _activeBeacons.entries) {
+      if (entry.value) _recordVisitOnExit(entry.key, leaveTime);
+    }
     BeaconService.stopScan();
     super.dispose();
   }
@@ -391,10 +396,6 @@ class _BeaconScanScreenState extends State<BeaconScanScreen>
   }
 
   void _onExitRegion(String key, DateTime now) {
-    final enterTime = _enterTimes[key];
-    final durationSec =
-        enterTime != null ? now.difference(enterTime).inSeconds : 0;
-
     setState(() {
       _activeBeacons[key] = false;
       if (_currentKey == key) _currentKey = null;
@@ -402,6 +403,16 @@ class _BeaconScanScreenState extends State<BeaconScanScreen>
     _switchGuard.reset();
 
     // Màn chi tiết KHÔNG tự đóng — chỉ ghi lượt tham quan
+    _recordVisitOnExit(key, now);
+    // Xoá RSSI cũ: lần vào vùng sau phải dựa trên các lần đọc mới, không dùng số cũ
+    _rssiBuffers[key]?.clear();
+  }
+
+  /// Ghi lượt tham quan khi ra vùng / rời màn quét. Không đụng tới UI (gọi được trong dispose).
+  void _recordVisitOnExit(String key, DateTime now) {
+    final enterTime = _enterTimes[key];
+    final durationSec =
+        enterTime != null ? now.difference(enterTime).inSeconds : 0;
     final registered = _registry[key];
     debugPrint('$_logTag RA VÙNG $key sau ${durationSec}s '
         '(exit ≤ ${BeaconConfig.rssiExit} dBm hoặc mất sóng > ${BeaconConfig.exitTimeout.inSeconds}s) '
