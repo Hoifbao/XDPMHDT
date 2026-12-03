@@ -127,7 +127,6 @@ class _HomePageState extends State<HomePage> {
       'name': a.name,
       'historyName': a.name,
       'siteName': site,
-      'beacon': site,
       'description': text,
       'descriptionVi': text,
       'image': a.thumbnailUrl ?? '',
@@ -181,7 +180,6 @@ class _HomePageState extends State<HomePage> {
       // (lịch sử lưu trên máy hiện đúng cả lúc mất mạng)
       'historyName': 'Khuê Văn Các',
       'siteName': 'Văn Miếu - Quốc Tử Giám',
-      'beacon': 'iBeacon 1',
       'description':
           'The constellation pavilion and signature symbol of the Temple of Literature.',
       'descriptionVi': 'Gác Khuê Văn – biểu tượng tiêu biểu của Văn Miếu - Quốc Tử Giám.',
@@ -193,7 +191,6 @@ class _HomePageState extends State<HomePage> {
       'name': 'Doctors’ Stelae',
       'historyName': 'Bia Tiến sĩ',
       'siteName': 'Văn Miếu - Quốc Tử Giám',
-      'beacon': 'iBeacon 2',
       'description':
           'Stone stelae recording royal examinations and doctoral laureates.',
       'descriptionVi': 'Những tấm bia đá ghi danh các vị đỗ tiến sĩ qua các khoa thi.',
@@ -623,7 +620,7 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _pill(artifact['beacon']),
+                _pill(artifact['siteName']?.toString() ?? ''),
                 const SizedBox(height: 10),
                 Text(
                   _artifactName(artifact),
