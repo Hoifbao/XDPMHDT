@@ -295,6 +295,8 @@ function render() {
     renderBatteryAlert();
     // Ân W5: cập nhật select di tích cho bản đồ
     if (typeof renderMapSiteSelect === 'function') renderMapSiteSelect();
+    // Làm mới ghim trên bản đồ (màu pin/trạng thái) mà không đổi vị trí xem
+    if (typeof refreshFloorplanMarkers === 'function') refreshFloorplanMarkers();
 }
 
 filterBar.addEventListener('click', function (event) {
@@ -656,40 +658,122 @@ loadSites();
 setInterval(loadBeacons, 60000);
 
 
-// ─── Ân W5: Bản đồ vị trí beacon trên sơ đồ di tích ─────────────────────────
+// ─── Ân W5: Bản đồ vị trí beacon của di tích ─────────────────────────────────
 //
-// Dùng Leaflet với L.CRS.Simple (toạ độ pixel, không phải địa lý).
-// Trong CRS.Simple: lat = posY, lng = posX.
-// Kéo marker beacon → thả → tự lưu PUT /api/ibeacons/{id} (posX, posY).
-// Beacon chưa có toạ độ → nút "Đặt trên bản đồ" → bấm vào sơ đồ để đặt.
+// Hai chế độ (tự chọn theo dữ liệu di tích):
+//   - 'geo'  : bản đồ OpenStreetMap thật, tâm = latitude/longitude của di tích.
+//   - 'image': không có latitude/longitude -> dùng ảnh mapImageUrl (L.CRS.Simple).
+// DB vẫn lưu posX/posY (đơn vị "pixel" 1000 x 700), KHÔNG đổi schema/API.
+// Chế độ geo quy đổi: (posX=500, posY=350) = tâm di tích; 1 đơn vị = MAP_METERS_PER_PX mét;
+// posX tăng về phía Đông, posY tăng về phía Bắc.
+// Kéo marker beacon -> thả -> tự lưu PUT /api/ibeacons/{id} (posX, posY).
+// Beacon chưa có toạ độ -> nút "Đặt trên bản đồ" -> bấm vào bản đồ để đặt.
 // ─────────────────────────────────────────────────────────────────────────────
 
 var floorplanMap = null;
+var floorplanMode = null;   // 'geo' | 'image'
 var floorplanMarkers = [];
 var floorplanImageOverlay = null;
 var currentMapSiteId = null;
 var placingBeaconId = null;
+var floorplanDragging = false;  // đang kéo ghim -> không làm mới ghim giữa chừng
+var geoCenter = null;       // {lat, lng} của di tích đang xem (chế độ geo)
 
 var DEFAULT_MAP_W = 1000;
 var DEFAULT_MAP_H = 700;
+var MAP_METERS_PER_PX = 0.5;     // 1000 x 700 đơn vị ~ 500 m x 350 m ngoài thực địa
+var METERS_PER_DEG_LAT = 111320;
+var OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
-// ── Khởi tạo Leaflet map ─────────────────────────────────────────────────────
+// ── Quy đổi posX/posY <-> toạ độ trên bản đồ ────────────────────────────────
 
-function initFloorplanMap() {
-    if (floorplanMap || !window.L) return;
+function mapLatLngFromPos(posX, posY) {
+    if (floorplanMode === 'geo' && geoCenter) {
+        var metersPerDegLng = METERS_PER_DEG_LAT * Math.cos(geoCenter.lat * Math.PI / 180);
+        return L.latLng(
+            geoCenter.lat + (posY - DEFAULT_MAP_H / 2) * MAP_METERS_PER_PX / METERS_PER_DEG_LAT,
+            geoCenter.lng + (posX - DEFAULT_MAP_W / 2) * MAP_METERS_PER_PX / metersPerDegLng
+        );
+    }
+    return L.latLng(posY, posX); // CRS.Simple: lat=Y, lng=X
+}
 
-    floorplanMap = L.map('beacon-floorplan-map', {
-        crs: L.CRS.Simple,
-        minZoom: -3,
-        maxZoom: 4,
-        zoomSnap: 0.5,
-    });
+function posFromMapLatLng(latlng) {
+    if (floorplanMode === 'geo' && geoCenter) {
+        var metersPerDegLng = METERS_PER_DEG_LAT * Math.cos(geoCenter.lat * Math.PI / 180);
+        return {
+            x: DEFAULT_MAP_W / 2 + (latlng.lng - geoCenter.lng) * metersPerDegLng / MAP_METERS_PER_PX,
+            y: DEFAULT_MAP_H / 2 + (latlng.lat - geoCenter.lat) * METERS_PER_DEG_LAT / MAP_METERS_PER_PX,
+        };
+    }
+    return { x: latlng.lng, y: latlng.lat };
+}
+
+// ── Khởi tạo Leaflet map (tạo lại khi đổi chế độ geo <-> image) ──────────────
+
+function initFloorplanMap(mode) {
+    if (!window.L) return;
+    mode = mode || 'geo';
+    if (floorplanMap && floorplanMode === mode) return;
+    if (floorplanMap) {
+        floorplanMap.remove();
+        floorplanMap = null;
+        floorplanMarkers = [];
+        floorplanImageOverlay = null;
+    }
+
+    if (mode === 'geo') {
+        floorplanMap = L.map('beacon-floorplan-map', { minZoom: 5, maxZoom: 19, scrollWheelZoom: false });
+        L.tileLayer(OSM_TILE_URL, {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(floorplanMap);
+    } else {
+        floorplanMap = L.map('beacon-floorplan-map', {
+            crs: L.CRS.Simple,
+            minZoom: -3,
+            maxZoom: 4,
+            zoomSnap: 0.5,
+            scrollWheelZoom: false,
+        });
+    }
+    floorplanMode = mode;
+
+    // Con lăn chuột chỉ phóng to bản đồ sau khi bấm vào nó (tránh cuộn trang mà bản đồ bị zoom)
+    floorplanMap.on('click', function () { floorplanMap.scrollWheelZoom.enable(); });
+    floorplanMap.on('mouseout', function () { floorplanMap.scrollWheelZoom.disable(); });
 
     // Bấm vào bản đồ khi đang đặt beacon
     floorplanMap.on('click', function (e) {
         if (placingBeaconId == null) return;
-        confirmPlaceBeacon(placingBeaconId, e.latlng.lng, e.latlng.lat);
+        var pos = posFromMapLatLng(e.latlng);
+        confirmPlaceBeacon(placingBeaconId, pos.x, pos.y);
     });
+}
+
+// Vẽ lại ghim theo dữ liệu beacons mới nhất (sau khi sửa/lưu hoặc tự tải lại 60 giây),
+// giữ nguyên vị trí/zoom đang xem và ảnh nền.
+function refreshFloorplanMarkers() {
+    if (!floorplanMap || !currentMapSiteId || floorplanDragging) return;
+    if (floorplanMode === 'geo' && !geoCenter) return; // đang chờ toạ độ di tích, chưa vẽ được
+    var siteBeacons = beacons.filter(function (b) {
+        return Number(b.siteId) === Number(currentMapSiteId);
+    });
+    floorplanMarkers.forEach(function (m) { floorplanMap.removeLayer(m); });
+    floorplanMarkers = [];
+    siteBeacons.filter(function (b) { return b.posX != null && b.posY != null; })
+        .forEach(function (b) { addBeaconMarker(b); });
+    addPlaceButtons(siteBeacons.filter(function (b) { return b.posX == null || b.posY == null; }));
+    document.getElementById('map-beacon-count').textContent = siteBeacons.length + ' beacon';
+}
+
+function clearFloorplanLayers() {
+    floorplanMarkers.forEach(function (m) { floorplanMap.removeLayer(m); });
+    floorplanMarkers = [];
+    if (floorplanImageOverlay) {
+        floorplanMap.removeLayer(floorplanImageOverlay);
+        floorplanImageOverlay = null;
+    }
 }
 
 // ── Điền select di tích cho bản đồ ──────────────────────────────────────────
@@ -727,22 +811,18 @@ async function renderFloorplanMap(siteId) {
             'Leaflet chưa tải được. Kiểm tra thư mục WebAdmin/vendor/leaflet/.';
         return;
     }
-    initFloorplanMap();
     currentMapSiteId = siteId;
     placingBeaconId = null;
     document.getElementById('beacon-floorplan-map').style.cursor = '';
 
-    // Xóa markers + overlay cũ
-    floorplanMarkers.forEach(function (m) { floorplanMap.removeLayer(m); });
-    floorplanMarkers = [];
-    if (floorplanImageOverlay) {
-        floorplanMap.removeLayer(floorplanImageOverlay);
-        floorplanImageOverlay = null;
-    }
-
     if (!siteId) {
+        // Chưa chọn di tích: hiện bản đồ Việt Nam
+        initFloorplanMap('geo');
+        clearFloorplanLayers();
+        geoCenter = null;
+        floorplanMap.setView([16.0, 106.0], 5);
         document.getElementById('map-beacon-count').textContent = '0 beacon';
-        document.getElementById('map-hint').textContent = 'Chọn di tích ở trên để xem sơ đồ.';
+        document.getElementById('map-hint').textContent = 'Chọn di tích ở trên để xem vị trí beacon.';
         return;
     }
 
@@ -750,36 +830,57 @@ async function renderFloorplanMap(siteId) {
         return Number(b.siteId) === Number(siteId);
     });
     document.getElementById('map-beacon-count').textContent = siteBeacons.length + ' beacon';
-    // Lấy mapImageUrl từ site-service
+
+    // Lấy toạ độ + mapImageUrl từ site-service
     var mapImageUrl = null;
-    var mapW = DEFAULT_MAP_W;
-    var mapH = DEFAULT_MAP_H;
+    var siteLat = null;
+    var siteLng = null;
     try {
         var resp = await fetch(API_BASE + '/api/heritage-sites/' + siteId);
         if (resp.ok) {
             var body = await resp.json();
             var siteData = body.data || body;
             mapImageUrl = siteData.mapImageUrl || null;
+            if (siteData.latitude != null && siteData.longitude != null) {
+                siteLat = Number(siteData.latitude);
+                siteLng = Number(siteData.longitude);
+            }
         }
-    } catch (e) { /* giữ mapImageUrl null */ }
+    } catch (e) { /* giữ null */ }
+    if (currentMapSiteId !== siteId) return; // người dùng đã đổi di tích trong lúc chờ
 
-    // Tải ảnh để lấy kích thước thật
-    if (mapImageUrl) {
-        await new Promise(function (resolve) {
-            var img = new Image();
-            img.onload = function () {
-                mapW = img.naturalWidth || DEFAULT_MAP_W;
-                mapH = img.naturalHeight || DEFAULT_MAP_H;
-                resolve();
-            };
-            img.onerror = resolve;
-            img.src = mapImageUrl;
-        });
-        var bounds = [[0, 0], [mapH, mapW]];
-        floorplanImageOverlay = L.imageOverlay(mapImageUrl, bounds, {
-            opacity: 0.9, interactive: false,
-        }).addTo(floorplanMap);
-        floorplanMap.fitBounds(bounds, { padding: [10, 10] });
+    var hasCoord = siteLat != null && siteLng != null && isFinite(siteLat) && isFinite(siteLng);
+    initFloorplanMap(hasCoord ? 'geo' : 'image');
+    clearFloorplanLayers();
+
+    if (hasCoord) {
+        geoCenter = { lat: siteLat, lng: siteLng };
+        floorplanMap.setView([siteLat, siteLng], 17);
+    } else {
+        geoCenter = null;
+        var mapW = DEFAULT_MAP_W;
+        var mapH = DEFAULT_MAP_H;
+        // Tải ảnh để lấy kích thước thật
+        if (mapImageUrl) {
+            await new Promise(function (resolve) {
+                var img = new Image();
+                img.onload = function () {
+                    mapW = img.naturalWidth || DEFAULT_MAP_W;
+                    mapH = img.naturalHeight || DEFAULT_MAP_H;
+                    resolve();
+                };
+                img.onerror = resolve;
+                img.src = mapImageUrl;
+            });
+            if (currentMapSiteId !== siteId) return;
+            var bounds = [[0, 0], [mapH, mapW]];
+            floorplanImageOverlay = L.imageOverlay(mapImageUrl, bounds, {
+                opacity: 0.9, interactive: false,
+            }).addTo(floorplanMap);
+            floorplanMap.fitBounds(bounds, { padding: [10, 10] });
+        } else {
+            floorplanMap.setView([DEFAULT_MAP_H / 2, DEFAULT_MAP_W / 2], 0);
+        }
     }
 
     // Vẽ marker beacon có tọa độ
@@ -791,13 +892,13 @@ async function renderFloorplanMap(siteId) {
     addPlaceButtons(withoutPos);
 
     // Cập nhật hint
-    if (!mapImageUrl) {
+    if (!hasCoord && !mapImageUrl) {
         document.getElementById('map-hint').textContent =
-            'Di tích chưa có ảnh sơ đồ (mapImageUrl trống). '
-            + 'Cập nhật ảnh sơ đồ trong trang Quản lý Di tích, rồi quay lại.';
+            'Di tích chưa có toạ độ (latitude/longitude) và chưa có ảnh sơ đồ. '
+            + 'Cập nhật trong trang Quản lý Di tích, rồi quay lại.';
     } else if (withoutPos.length > 0) {
         document.getElementById('map-hint').textContent =
-            withoutPos.length + ' beacon chưa có vị trí – bấm "📍 Đặt trên bản đồ" trong bảng bên dưới, rồi bấm vào sơ đồ.';
+            withoutPos.length + ' beacon chưa có vị trí – bấm "📍 Đặt trên bản đồ" trong bảng bên dưới, rồi bấm vào bản đồ.';
     } else if (withPos.length > 0) {
         document.getElementById('map-hint').textContent =
             'Kéo ghim để di chuyển. Thả chuột → tự lưu.';
@@ -817,7 +918,7 @@ function beaconColor(beacon) {
 
 function addBeaconMarker(beacon) {
     if (!floorplanMap) return;
-    var latlng = L.latLng(beacon.posY, beacon.posX); // CRS.Simple: lat=Y, lng=X
+    var latlng = mapLatLngFromPos(beacon.posX, beacon.posY);
     var color = beaconColor(beacon);
 
     var icon = L.divIcon({
@@ -849,9 +950,11 @@ function addBeaconMarker(beacon) {
 
     marker.bindPopup(popupHtml(beacon.posX, beacon.posY));
 
+    marker.on('dragstart', function () { floorplanDragging = true; });
     marker.on('dragend', function () {
-        var pos = marker.getLatLng();
-        var newX = pos.lng, newY = pos.lat;
+        floorplanDragging = false;
+        var pos = posFromMapLatLng(marker.getLatLng());
+        var newX = pos.x, newY = pos.y;
         marker.setPopupContent(popupHtml(newX, newY));
         saveBeaconPosition(beacon.id, newX, newY);
     });
@@ -937,7 +1040,7 @@ function startPlacingBeacon(id) {
     var beacon = findBeacon(id);
     var label = beacon ? 'Major ' + beacon.major + '/Minor ' + beacon.minor : '#' + id;
     document.getElementById('map-hint').textContent =
-        '🎯 Đang đặt beacon ' + label + ' – bấm vào sơ đồ để xác nhận vị trí.';
+        '🎯 Đang đặt beacon ' + label + ' – bấm vào bản đồ để xác nhận vị trí.';
     document.getElementById('beacon-floorplan-map').style.cursor = 'crosshair';
     document.getElementById('beacon-floorplan-map').scrollIntoView({
         behavior: 'smooth', block: 'center',
@@ -955,10 +1058,10 @@ async function confirmPlaceBeacon(id, posX, posY) {
 
 // Khởi tạo map ngay khi script chạy (script ở cuối body nên DOM đã sẵn sàng)
 if (window.L) {
-    initFloorplanMap();
+    renderFloorplanMap(null);
 } else {
     // Leaflet chưa parse xong (hiếm gặp vì script đặt sau) – chờ thêm
     document.addEventListener('DOMContentLoaded', function () {
-        if (window.L) initFloorplanMap();
+        if (window.L) renderFloorplanMap(null);
     });
 }
