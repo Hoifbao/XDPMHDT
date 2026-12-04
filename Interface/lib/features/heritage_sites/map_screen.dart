@@ -1,10 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../screens/artifact_detail_screen.dart';
 import '../../screens/artifact_list_screen.dart';
+import '../beacon/beacon_service.dart';
 import 'heritage_site_service.dart';
 
 // ─── Màu dùng chung với main.dart ────────────────────────────────────────────
@@ -33,6 +37,10 @@ class _MapScreenState extends State<MapScreen> {
   List<HeritageSiteItem> _sites = [];
   HeritageSiteItem? _selectedSite;
 
+  // US03: marker hiện vật của di tích đang chọn, vị trí lấy theo beacon trong registry.
+  List<RegistryBeacon> _registry = [];
+  ArtifactPoint? _selectedArtifact;
+
   final MapController _mapController = MapController();
 
   // TC-53: ô tìm kiếm di tích theo tên/địa chỉ, không phân biệt dấu.
@@ -51,6 +59,7 @@ class _MapScreenState extends State<MapScreen> {
   void initState() {
     super.initState();
     _initLocation();
+    _loadRegistry();
   }
 
   @override
@@ -181,19 +190,42 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
+  // ── Hiện vật trên bản đồ (US03) ───────────────────────────────────────────
+
+  /// Lỗi tải registry chỉ làm mất marker hiện vật, không chặn bản đồ di tích.
+  Future<void> _loadRegistry() async {
+    try {
+      final items = await BeaconService.getRegistry(forceRefresh: true);
+      if (mounted) setState(() => _registry = items);
+    } catch (_) {}
+  }
+
+  /// Tải lại vị trí rồi thu phóng cho thấy đủ hiện vật của di tích.
+  Future<void> _showArtifacts(HeritageSiteItem site) async {
+    await _loadRegistry();
+    if (!mounted || _selectedSite?.id != site.id) return;
+    final points = artifactPointsForSite(site, _registry);
+    if (points.isEmpty) return;
+    _mapController.fitCamera(CameraFit.coordinates(
+      coordinates: [
+        LatLng(site.latitude!, site.longitude!),
+        ...points.map((p) => p.point),
+      ],
+      padding: const EdgeInsets.all(40),
+      maxZoom: 18,
+    ));
+  }
+
   // ── Chỉ đường ─────────────────────────────────────────────────────────────
 
-  Future<void> _openDirections(HeritageSiteItem site) async {
-    if (!site.hasCoords) return;
-    final lat = site.latitude!;
-    final lng = site.longitude!;
+  Future<void> _openDirections(double lat, double lng, String name) async {
     // Dùng toạ độ làm điểm đến để luôn đúng vị trí. Thử tìm theo tên và địa chỉ (XDPMHDT-125)
     // từng bị Google nhận nhầm sang cửa hàng trong cùng toà nhà (Bưu điện Trung tâm).
     final googleUri = Uri.parse(
         'https://www.google.com/maps/dir/?api=1'
         '&destination=$lat,$lng&travelmode=walking');
     final geoUri = Uri.parse(
-        'geo:$lat,$lng?q=$lat,$lng(${Uri.encodeComponent(site.name)})');
+        'geo:$lat,$lng?q=$lat,$lng(${Uri.encodeComponent(name)})');
 
     if (await canLaunchUrl(googleUri)) {
       await launchUrl(googleUri, mode: LaunchMode.externalApplication);
@@ -208,9 +240,13 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   void _onMarkerTap(HeritageSiteItem site) {
-    setState(() => _selectedSite = site);
+    setState(() {
+      _selectedSite = site;
+      _selectedArtifact = null;
+    });
     if (site.hasCoords) {
       _mapController.move(LatLng(site.latitude!, site.longitude!), 15);
+      _showArtifacts(site);
     }
   }
 
@@ -229,9 +265,11 @@ class _MapScreenState extends State<MapScreen> {
             Expanded(flex: 5, child: _buildMap()),
             Expanded(
               flex: 4,
-              child: _selectedSite != null
-                  ? _buildSiteDetail(_selectedSite!)
-                  : _buildSiteList(),
+              child: _selectedSite == null
+                  ? _buildSiteList()
+                  : _selectedArtifact == null
+                      ? _buildSiteDetail(_selectedSite!)
+                      : _buildArtifactDetail(_selectedSite!, _selectedArtifact!),
             ),
           ],
         ),
@@ -276,7 +314,10 @@ class _MapScreenState extends State<MapScreen> {
         IconButton(
           icon: const Icon(Icons.refresh, color: _ink),
           tooltip: 'Làm mới',
-          onPressed: _initLocation,
+          onPressed: () {
+            _initLocation();
+            _loadRegistry();
+          },
         ),
       ],
     );
@@ -371,7 +412,13 @@ class _MapScreenState extends State<MapScreen> {
         options: MapOptions(
           initialCenter: center,
           initialZoom: 13,
-          onTap: (_, __) => setState(() => _selectedSite = null),
+          onTap: (_, __) => setState(() {
+            if (_selectedArtifact != null) {
+              _selectedArtifact = null;
+            } else {
+              _selectedSite = null;
+            }
+          }),
         ),
         children: [
           TileLayer(
@@ -401,6 +448,24 @@ class _MapScreenState extends State<MapScreen> {
               ),
             )).toList(),
           ),
+          if (_selectedSite != null)
+            MarkerLayer(
+              markers: artifactPointsForSite(_selectedSite!, _registry)
+                  .map((artifact) => Marker(
+                        point: artifact.point,
+                        width: 36,
+                        height: 36,
+                        child: GestureDetector(
+                          key: Key('artifact_marker_${artifact.artifactId}'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => setState(() => _selectedArtifact = artifact),
+                          child: _ArtifactPin(
+                            isSelected: _selectedArtifact?.artifactId == artifact.artifactId,
+                          ),
+                        ),
+                      ))
+                  .toList(),
+            ),
         ],
       ),
     );
@@ -468,7 +533,9 @@ class _MapScreenState extends State<MapScreen> {
           Row(children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: site.hasCoords ? () => _openDirections(site) : null,
+                onPressed: site.hasCoords
+                    ? () => _openDirections(site.latitude!, site.longitude!, site.name)
+                    : null,
                 icon: const Icon(Icons.directions, size: 16),
                 label: const Text('Chỉ đường'),
                 style: OutlinedButton.styleFrom(
@@ -502,6 +569,72 @@ class _MapScreenState extends State<MapScreen> {
         ],
       ),
     ));
+  }
+
+  Widget _buildArtifactDetail(HeritageSiteItem site, ArtifactPoint artifact) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+            color: Colors.white, borderRadius: BorderRadius.circular(20)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(artifact.name,
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.bold, color: _ink),
+                        maxLines: 2, overflow: TextOverflow.ellipsis),
+                    Text(site.name,
+                        style: const TextStyle(fontSize: 12, color: _muted),
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                    const Text('Vị trí tương đối theo sơ đồ beacon',
+                        style: TextStyle(fontSize: 11, color: _muted)),
+                  ],
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, color: _muted, size: 20),
+                onPressed: () => setState(() => _selectedArtifact = null),
+              ),
+            ]),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _openDirections(artifact.point.latitude,
+                      artifact.point.longitude, artifact.name),
+                  icon: const Icon(Icons.directions, size: 16),
+                  label: const Text('Chỉ đường'),
+                  style: OutlinedButton.styleFrom(foregroundColor: _sage),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => ArtifactDetailScreen(
+                              artifactId: artifact.artifactId))),
+                  icon: const Icon(Icons.museum_outlined, size: 16),
+                  label: const Text('Xem nội dung'),
+                  style: ElevatedButton.styleFrom(
+                      backgroundColor: _sage, foregroundColor: Colors.white),
+                ),
+              ),
+            ]),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildSiteList() {
@@ -649,6 +782,27 @@ class _MarkerPin extends StatelessWidget {
   }
 }
 
+class _ArtifactPin extends StatelessWidget {
+  final bool isSelected;
+  const _ArtifactPin({required this.isSelected});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: isSelected ? 30 : 24,
+        height: isSelected ? 30 : 24,
+        decoration: BoxDecoration(
+          color: isSelected ? _ink : const Color(0xFFB8934A),
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+        ),
+        child: const Icon(Icons.museum_outlined, size: 14, color: Colors.white),
+      ),
+    );
+  }
+}
+
 class _SiteListTile extends StatelessWidget {
   final HeritageSiteItem site;
   final bool isSelected;
@@ -752,6 +906,58 @@ String foldVietnamese(String input) {
     buffer.write(_vietnameseFold[ch] ?? ch.toLowerCase());
   }
   return buffer.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+}
+
+/// Một hiện vật đặt được lên bản đồ.
+class ArtifactPoint {
+  final int artifactId;
+  final String name;
+  final LatLng point;
+
+  const ArtifactPoint({
+    required this.artifactId,
+    required this.name,
+    required this.point,
+  });
+}
+
+/// Đổi vị trí beacon trên sơ đồ sang toạ độ, cùng quy ước với WebAdmin/src/pages/ibeacons.js:
+/// (500, 350) = tâm di tích, 1 đơn vị = 0,5 m, posX tăng về phía Đông, posY tăng về phía Bắc.
+LatLng beaconLatLng(LatLng siteCenter, double posX, double posY) {
+  const metersPerUnit = 0.5;
+  const metersPerDegreeLat = 111320.0;
+  final metersPerDegreeLng =
+      metersPerDegreeLat * math.cos(siteCenter.latitude * math.pi / 180);
+  return LatLng(
+    siteCenter.latitude + (posY - 350) * metersPerUnit / metersPerDegreeLat,
+    siteCenter.longitude + (posX - 500) * metersPerUnit / metersPerDegreeLng,
+  );
+}
+
+/// Hiện vật của [site] có beacon đã đặt vị trí; mỗi hiện vật một điểm.
+List<ArtifactPoint> artifactPointsForSite(
+    HeritageSiteItem site, List<RegistryBeacon> registry) {
+  if (!site.hasCoords) return const [];
+  final center = LatLng(site.latitude!, site.longitude!);
+  final points = <int, ArtifactPoint>{};
+  for (final beacon in registry) {
+    final artifactId = beacon.artifactId;
+    if (beacon.siteId != site.id ||
+        artifactId == null ||
+        beacon.posX == null ||
+        beacon.posY == null) {
+      continue;
+    }
+    points.putIfAbsent(
+      artifactId,
+      () => ArtifactPoint(
+        artifactId: artifactId,
+        name: beacon.artifactName ?? 'Hiện vật #$artifactId',
+        point: beaconLatLng(center, beacon.posX!, beacon.posY!),
+      ),
+    );
+  }
+  return points.values.toList();
 }
 
 /// Cụm di tích dày nhất: các điểm cách điểm trung tâm cụm không quá [radiusKm].
