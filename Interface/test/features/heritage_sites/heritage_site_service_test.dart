@@ -4,6 +4,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:smartheritage/features/beacon/beacon_service.dart';
+import 'package:smartheritage/features/heritage_sites/map_screen.dart';
 import 'package:smartheritage/features/auth/auth_service.dart';
 import 'package:smartheritage/features/heritage_sites/heritage_site_service.dart';
 
@@ -21,6 +24,37 @@ Future<T> _withClient<T>(
 }
 
 void main() {
+  group('Marker hiện vật (US03)', () {
+    const site = HeritageSiteItem(id: 1, name: 'Di tích', latitude: 10.0, longitude: 106.0);
+
+    RegistryBeacon beacon(int id, {int siteId = 1, double? posX = 500, double? posY = 350}) =>
+        RegistryBeacon(
+            id: id, uuid: 'U', major: 1, minor: id,
+            artifactId: id, artifactName: 'HV $id',
+            siteId: siteId, posX: posX, posY: posY);
+
+    test('(500, 350) là tâm; 200 đơn vị về Đông và Bắc là 100 m', () {
+      const center = LatLng(10.0, 106.0);
+      expect(beaconLatLng(center, 500, 350), center);
+      const distance = Distance();
+      final east = beaconLatLng(center, 700, 350);
+      final north = beaconLatLng(center, 500, 550);
+      expect(east.longitude, greaterThan(center.longitude));
+      expect(north.latitude, greaterThan(center.latitude));
+      expect(distance.as(LengthUnit.Meter, center, east), closeTo(100, 2));
+      expect(distance.as(LengthUnit.Meter, center, north), closeTo(100, 2));
+    });
+
+    test('chỉ lấy hiện vật đúng di tích và đã có vị trí', () {
+      final points = artifactPointsForSite(site, [
+        beacon(1),
+        beacon(2, siteId: 9),
+        beacon(3, posX: null),
+      ]);
+      expect(points.map((p) => p.artifactId), [1]);
+    });
+  });
+
   group('HeritageSiteService.getAll', () {
     test('200 trả danh sách di tích', () async {
       final list = await _withClient(

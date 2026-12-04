@@ -122,6 +122,11 @@ class RegistryBeacon {
   final int? artifactId;
   final String? artifactName;
   final String? siteName;
+  final int? siteId;
+
+  /// Vị trí beacon trên sơ đồ Web Admin (US13); null = chưa đặt. Bản đồ app dùng cho marker hiện vật (US03).
+  final double? posX;
+  final double? posY;
 
   const RegistryBeacon({
     required this.id,
@@ -131,6 +136,9 @@ class RegistryBeacon {
     this.artifactId,
     this.artifactName,
     this.siteName,
+    this.siteId,
+    this.posX,
+    this.posY,
   });
 
   factory RegistryBeacon.fromJson(Map<String, dynamic> json) {
@@ -142,6 +150,9 @@ class RegistryBeacon {
       artifactId: (json['artifactId'] as num?)?.toInt(),
       artifactName: json['artifactName']?.toString(),
       siteName: json['siteName']?.toString(),
+      siteId: (json['siteId'] as num?)?.toInt(),
+      posX: (json['posX'] as num?)?.toDouble(),
+      posY: (json['posY'] as num?)?.toDouble(),
     );
   }
 
@@ -279,6 +290,9 @@ class BeaconService {
                 'artifactId': b.artifactId,
                 'artifactName': b.artifactName,
                 'siteName': b.siteName,
+                'siteId': b.siteId,
+                'posX': b.posX,
+                'posY': b.posY,
               })
           .toList();
       await prefs.setString('$prefix$_prefsKey', jsonEncode(jsonList));
