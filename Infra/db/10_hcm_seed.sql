@@ -8,8 +8,9 @@
 --  Nguồn nội dung: Wikipedia (Independence Palace, Saigon Central Post Office, Notre-Dame
 --  Cathedral Basilica of Saigon, Bến Thành Market, War Remnants Museum, Thien Hau Temple),
 --  Tuổi Trẻ, VnExpress, VTC News, báo Nhân Dân, Vietnam Airlines travel guide, UNESCO tentative list.
---  Toạ độ: Wikipedia, riêng Bưu điện (làm tròn trong nguồn, sai số khoảng 100 m) và Củ Chi
---  (toạ độ khu Bến Đình lấy từ bản đồ cộng đồng, sai số khoảng 1 km) cần đối chiếu lại trên OpenStreetMap.
+--  Toạ độ: Wikipedia. Đối chiếu OpenStreetMap ngày 04/12/2026 (XDPMHDT-133, © OpenStreetMap contributors):
+--  Bưu điện lệch khoảng 5 m so với way 39514793 nên giữ nguyên; Củ Chi lệch khoảng 240 m, đã đổi theo
+--  khu Địa đạo Bến Đình (way 207074801).
 --  Địa chỉ ghi theo tên đường, không ghi phường/quận vì đơn vị hành chính đã sắp xếp lại năm 2025.
 --
 --  Chưa có ảnh, audio và beacon cho dữ liệu này (thumbnail_url, map_image_url để NULL).
@@ -30,7 +31,7 @@ INSERT INTO heritage_sites (id, name, location, map_image_url, latitude, longitu
     (5, 'Nhà thờ Đức Bà Sài Gòn', '01 Công xã Paris, TP. Hồ Chí Minh', NULL, 10.7797200, 106.6991700),
     (6, 'Chợ Bến Thành', 'Quảng trường Quách Thị Trang, Lê Lợi, TP. Hồ Chí Minh', NULL, 10.7725207, 106.6980192),
     (7, 'Bảo tàng Chứng tích Chiến tranh', '28 Võ Văn Tần, TP. Hồ Chí Minh', NULL, 10.7794750, 106.6921320),
-    (8, 'Khu di tích địa đạo Củ Chi (Bến Đình)', 'Ấp Bến Đình, Nhuận Đức, Củ Chi, TP. Hồ Chí Minh', NULL, 11.0630400, 106.5291200),
+    (8, 'Khu di tích địa đạo Củ Chi (Bến Đình)', 'Ấp Bến Đình, Nhuận Đức, Củ Chi, TP. Hồ Chí Minh', NULL, 11.0614130, 106.5276462),
     (9, 'Chùa Bà Thiên Hậu (Hội quán Tuệ Thành)', '710 Nguyễn Trãi, TP. Hồ Chí Minh', NULL, 10.7529111, 106.6611722)
 ON DUPLICATE KEY UPDATE name = VALUES(name), location = VALUES(location), latitude = VALUES(latitude), longitude = VALUES(longitude);
 
