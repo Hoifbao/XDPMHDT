@@ -9,7 +9,7 @@ const API_BASE = (function () {
     catch (e) { return 'http://localhost:8080'; }
 })();
 
-// Canvas goc cua 2 bieu do: giu lai de ve lai sau khi o bieu do da bi thay bang thong bao
+// Canvas goc cua cac bieu do: giu lai de ve lai sau khi o bieu do da bi thay bang thong bao
 const CHART_BOXES = Array.from(document.querySelectorAll('.chart-box'))
     .map(box => ({ box, canvas: box.querySelector('canvas') }));
 
@@ -42,6 +42,8 @@ function formatDuration(seconds) {
 }
 
 const STATUS_LABEL = { PENDING: 'Chờ duyệt', APPROVED: 'Đã duyệt', REJECTED: 'Từ chối' };
+
+const LANGUAGE_LABEL = { vi: 'Tiếng Việt', en: 'English', unknown: 'Chưa rõ' };
 
 // Dung textContent (khong dung innerHTML) vi sau nay du lieu den tu nguoi dung qua API.
 function el(tag, text, className) {
@@ -151,6 +153,27 @@ function renderCharts(data) {
                     }
                 }
             },
+            scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid, ticks: { precision: 0 } } }
+        }
+    });
+
+    // Ngon ngu uu tien cua cac khach da co luot xem (theo cung bo loc)
+    const languages = data.languageDistribution ?? [];
+    new Chart(document.getElementById('chart-languages'), {
+        type: 'bar',
+        data: {
+            labels: languages.map(l => LANGUAGE_LABEL[l.languageCode] ?? l.languageCode),
+            datasets: [{
+                label: 'Số khách',
+                data: languages.map(l => l.visitors),
+                backgroundColor: gold,
+                borderRadius: 10,
+                maxBarThickness: 64
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
             scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid, ticks: { precision: 0 } } }
         }
     });
